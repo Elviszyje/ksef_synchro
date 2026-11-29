@@ -70,8 +70,10 @@ struct KSeFSyncServiceTests {
     func fullSync() async throws {
         let source = FakeKSeF(headers: [Self.header("A", gross: "123"), Self.header("B", gross: "50")], xml: ["A": Self.xml])
         let service = KSeFSyncService(company: company, source: source, db: db, device: "d")
-        let result = try await service.run(now: Date(timeIntervalSince1970: 1_790_000_000))
-        #expect(result == .init(fetched: 2, new: 2, xmlDownloaded: 1, xmlPending: 0, xmlResumesAt: nil))
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        let result = try await service.run(now: now)
+        #expect(result == .init(fetched: 2, new: 2, xmlDownloaded: 1, xmlPending: 0, xmlResumesAt: nil,
+                                purchasesFrom: KSeFSyncService.initialPurchaseFrom(now)))
 
         let repo = InvoiceRepository(db: db, companyID: company.id, device: "d")
         let a = try #require(try repo.fetch().first { $0.ksefReferenceNumber == "A" })

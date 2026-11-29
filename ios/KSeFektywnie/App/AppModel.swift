@@ -316,7 +316,7 @@ final class AppModel {
             let prefix = targets.count > 1 ? "\(target.name): " : ""
             do {
                 let service = KSeFSyncService(company: target, source: try makeClient(for: target), db: database, device: deviceID)
-                messages.append(prefix + SyncSummary.text(try await service.run(from: from)))
+                messages.append(prefix + SyncSummary.text(try await service.run(from: from), showRange: from != nil))
             } catch {
                 failed = true
                 messages.append(prefix + error.userMessage)
@@ -412,8 +412,11 @@ extension Column {
 }
 
 enum SyncSummary {
-    static func text(_ r: KSeFSyncService.Result) -> String {
+    static func text(_ r: KSeFSyncService.Result, showRange: Bool = false) -> String {
         var parts = [String(localized: "Pobrano \(r.fetched) faktur, nowych: \(r.new).")]
+        if showRange, let from = r.purchasesFrom {
+            parts.insert(String(localized: "Zakres: od \(from.formatted(date: .numeric, time: .omitted))."), at: 0)
+        }
         if r.salesNew > 0 {
             parts.append(String(localized: "Nowe faktury sprzedażowe z KSeF: \(r.salesNew)."))
         }

@@ -722,6 +722,7 @@ T = {
  "Wygląd": ("Appearance", "Apariencia", "Вигляд"),
  "Własny kolor": ("Custom color", "Color personalizado", "Власний колір"),
  "Zmień logo": ("Change logo", "Cambiar logotipo", "Змінити логотип"),
+ "Zakres: od %@.": ("Range: from %@.", "Rango: desde %@.", "Період: з %@."),
  "Synchronizuj od daty…": ("Sync from date…", "Sincronizar desde una fecha…", "Синхронізувати з дати…"),
  "Synchronizacja od daty": ("Sync from date", "Sincronizar desde una fecha", "Синхронізація з дати"),
  "Synchronizuj od %@": ("Sync from %@", "Sincronizar desde el %@", "Синхронізувати з %@"),

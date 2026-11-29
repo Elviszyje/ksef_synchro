@@ -5,7 +5,8 @@ import AppServices
 /// synchronizacji i wprost pokazuje limity KSeF, od których zależy czas pobierania.
 struct SyncFromDateView: View {
     @Environment(AppModel.self) private var model
-    @State private var day = Calendar.current.date(byAdding: .month, value: -3, to: Date()) ?? Date()
+    /// Ostatnio wybrany dzień (sekundy od 2001-01-01); 0 = trzy miesiące wstecz.
+    @AppStorage("syncFromDay") private var storedDay: Double = 0
     @State private var pendingXML = 0
     @State private var started = false
 
@@ -14,10 +15,22 @@ struct SyncFromDateView: View {
 
     private typealias Limits = KSeFSyncService.Limits
 
+    private var day: Date {
+        storedDay > 0 ? Date(timeIntervalSinceReferenceDate: storedDay)
+            : Calendar.current.date(byAdding: .month, value: -3, to: Date()) ?? Date()
+    }
+
+    private var dayBinding: Binding<Date> {
+        Binding(get: { day }, set: { storedDay = $0.timeIntervalSinceReferenceDate })
+    }
+
     var body: some View {
         Form {
             Section {
-                DatePicker("Od dnia", selection: $day, in: Self.earliest...Date(), displayedComponents: .date)
+                // Kalendarz w treści ekranu, nie w okienku: przy okienku pierwsze dotknięcie przycisku
+                // tylko je zamykało i synchronizacja nie startowała.
+                DatePicker("Od dnia", selection: dayBinding, in: Self.earliest...Date(), displayedComponents: .date)
+                    .datePickerStyle(.graphical)
                 Button {
                     Task {
                         started = true

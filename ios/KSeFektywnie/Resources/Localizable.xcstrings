@@ -11623,6 +11623,28 @@
         }
       }
     },
+    "Zakres: od %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Range: from %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rango: desde %@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Період: з %@."
+          }
+        }
+      }
+    },
     "Zakładki pokazują dane zaznaczonej firmy. Każda firma ma własny token KSeF, rachunki i szablony. Można dodać najwyżej %lld firmy.": {
       "localizations": {
         "en": {

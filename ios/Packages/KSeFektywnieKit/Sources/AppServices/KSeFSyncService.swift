@@ -29,6 +29,8 @@ public struct KSeFSyncService: Sendable {
         public var salesPending = 0
         /// Błąd etapu sprzedaży — nie przerywa synchronizacji zakupów.
         public var salesError: String?
+        /// Od kiedy KSeF był pytany o faktury zakupowe (pokazywane po synchronizacji od daty).
+        public var purchasesFrom: Date?
     }
 
     /// Pierwszy import sprzedaży sięga do startu obowiązkowego KSeF (1.02.2026), ale nie dalej niż rok wstecz.
@@ -132,7 +134,8 @@ public struct KSeFSyncService: Sendable {
             return Result(fetched: fromMetadata.count, new: newCount, xmlDownloaded: report.downloaded,
                           xmlPending: try store.pendingXMLCount(), xmlResumesAt: report.resumesAt,
                           salesNew: report.salesNew, salesRenumbered: report.salesRenumbered,
-                          salesPending: try store.pendingXMLCount(kind: .sale), salesError: salesError)
+                          salesPending: try store.pendingXMLCount(kind: .sale), salesError: salesError,
+                          purchasesFrom: dateFrom)
         } catch {
             log.status = .error
             log.errorMessage = error.localizedDescription
