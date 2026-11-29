@@ -15,6 +15,7 @@ final class FakeKSeF: KSeFInvoiceSource {
     let downloads = Mutex(0)
     let downloaded = Mutex<[String]>([])
     let salesQueries = Mutex<[Date]>([])
+    let purchaseQueries = Mutex<[Date]>([])
 
     init(headers: [JSONValue], salesHeaders: [JSONValue] = [], xml: [String: Data], rateLimitAfter: Int? = nil) {
         self.headers = headers
@@ -30,7 +31,10 @@ final class FakeKSeF: KSeFInvoiceSource {
 
     func authenticate() async throws -> KSeFClient.AccessToken { .init(token: "T", validUntil: nil) }
 
-    func purchaseInvoiceMetadata(from: Date, to: Date, pageSize: Int) async throws -> [JSONValue] { headers }
+    func purchaseInvoiceMetadata(from: Date, to: Date, pageSize: Int) async throws -> [JSONValue] {
+        purchaseQueries.withLock { $0.append(from) }
+        return headers
+    }
 
     func invoiceXML(ksefNumber: String) async throws -> Data? {
         let n = downloads.withLock { $0 += 1; return $0 }
@@ -102,6 +106,52 @@ struct KSeFSyncServiceTests {
         #expect(downloaded == 2)
         #expect(resumesAt == nil)
         #expect(try store.pendingXMLCount() == 0)
+    }
+
+    // MARK: - Zakres dat
+
+    @Test("Pierwsza synchronizacja sięga 60 dni wstecz")
+    func initialRangeIs60Days() async throws {
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        let source = FakeKSeF(headers: [], xml: [:])
+        _ = try await KSeFSyncService(company: company, source: source, db: db, device: "d").run(now: now)
+        #expect(source.purchaseQueries.withLock { $0 } == [now.addingTimeInterval(-60 * 24 * 3600)])
+    }
+
+    @Test("Synchronizacja od wybranej daty: wcześniejsza data cofa zakres zakupów i sprzedaży")
+    func syncFromEarlierDate() async throws {
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        var synced = company
+        synced.lastSyncAt = now.addingTimeInterval(-3600)
+        try SyncStore(db: db, companyID: company.id).markSalesSynced(at: now.addingTimeInterval(-3600))
+        let requested = now.addingTimeInterval(-200 * 24 * 3600)
+        let source = FakeKSeF(headers: [], xml: [:])
+        _ = try await KSeFSyncService(company: synced, source: source, db: db, device: "d").run(from: requested, now: now)
+        #expect(source.purchaseQueries.withLock { $0 } == [requested])
+        #expect(source.salesQueries.withLock { $0 } == [requested])
+    }
+
+    @Test("Data późniejsza niż kursor nie zostawia luki")
+    func laterDateKeepsCursor() async throws {
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        let cursor = now.addingTimeInterval(-10 * 24 * 3600)
+        var synced = company
+        synced.lastSyncAt = cursor
+        let source = FakeKSeF(headers: [], xml: [:])
+        _ = try await KSeFSyncService(company: synced, source: source, db: db, device: "d")
+            .run(from: now.addingTimeInterval(-24 * 3600), now: now)
+        #expect(source.purchaseQueries.withLock { $0 } == [cursor])
+        // Sprzedaż bez kursora: pierwszy import i tak sięga dalej niż wybrana data.
+        #expect(source.salesQueries.withLock { $0 } == [KSeFSyncService.initialSalesFrom(now)])
+    }
+
+    @Test("Szacunek czasu pobrania treści przy limicie 64/h")
+    func xmlHoursEstimate() {
+        #expect(KSeFSyncService.minimumXMLHours(for: 0) == 0)
+        #expect(KSeFSyncService.minimumXMLHours(for: 1) == 1)
+        #expect(KSeFSyncService.minimumXMLHours(for: 64) == 1)
+        #expect(KSeFSyncService.minimumXMLHours(for: 65) == 2)
+        #expect(KSeFSyncService.minimumXMLHours(for: 640) == 10)
     }
 
     @Test("Błąd autoryzacji trafia do logu")

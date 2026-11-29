@@ -71,10 +71,6 @@ T = {
  "Instrukcja krok po kroku": ("Step-by-step guide", "Guía paso a paso", "Покрокова інструкція"),
  "Jak połączyć się z KSeF": ("How to connect to KSeF", "Cómo conectarse a KSeF", "Як підключитися до KSeF"),
  "KS-eFektywnie nie jest aplikacją Ministerstwa Finansów.": ("KS-eFektywnie is not an app of the Polish Ministry of Finance.", "KS-eFektywnie no es una aplicación del Ministerio de Finanzas de Polonia.", "KS-eFektywnie не є застосунком Міністерства фінансів Польщі."),
- "KSeF czasowo ogranicza liczbę zapytań. Aplikacja poda, kiedy można spróbować ponownie.":
-   ("KSeF temporarily limits the number of requests. The app will tell you when you can try again.",
-    "KSeF limita temporalmente el número de solicitudes. La aplicación te indicará cuándo volver a intentarlo.",
-    "KSeF тимчасово обмежує кількість запитів. Застосунок підкаже, коли можна спробувати знову."),
  "KSeF pokazuje token tylko raz. Skopiuj go do schowka. Jeśli go zgubisz, unieważnij stary token i wygeneruj nowy.":
    ("KSeF shows the token only once. Copy it to the clipboard. If you lose it, revoke the old token and generate a new one.",
     "KSeF muestra el token solo una vez. Cópialo al portapapeles. Si lo pierdes, revoca el token anterior y genera uno nuevo.",
@@ -91,10 +87,6 @@ T = {
    ("On a computer or in your phone's browser, go to ksef.podatki.gov.pl, open the KSeF Taxpayer Application (Aplikacja Podatnika KSeF) and sign in for your company's NIP.",
     "En un ordenador o en el navegador del teléfono, entra en ksef.podatki.gov.pl, abre la Aplicación del Contribuyente KSeF (Aplikacja Podatnika KSeF) e inicia sesión con el NIP de tu empresa.",
     "На комп'ютері або в браузері телефона перейдіть на ksef.podatki.gov.pl, відкрийте Застосунок платника KSeF (Aplikacja Podatnika KSeF) і увійдіть у контексті NIP вашої компанії."),
- "Naciśnij „Synchronizuj teraz” albo przeciągnij listę faktur w dół. Aplikacja najpierw pobierze listę faktur z ostatnich 30 dni, a potem ich treść. KSeF pozwala pobrać około 64 faktur na godzinę, więc przy dużej liczbie faktur treść będzie uzupełniana przy kolejnych synchronizacjach.":
-   ("Tap “Sync now” or pull down the invoice list. The app first downloads the list of invoices from the last 30 days and then their content. KSeF allows about 64 invoices per hour, so with many invoices the content is filled in during later syncs.",
-    "Pulsa «Sincronizar ahora» o desliza hacia abajo la lista de facturas. La aplicación descarga primero la lista de facturas de los últimos 30 días y después su contenido. KSeF permite unas 64 facturas por hora, así que con muchas facturas el contenido se completará en sincronizaciones posteriores.",
-    "Натисніть «Синхронізувати зараз» або потягніть список рахунків-фактур донизу. Застосунок спершу завантажить список рахунків-фактур за останні 30 днів, а потім їхній вміст. KSeF дозволяє завантажити близько 64 рахунків-фактур на годину, тож за великої кількості вміст буде доповнюватися під час наступних синхронізацій."),
  "Nazwa": ("Name", "Nombre", "Назва"),
  "Nazwa firmy": ("Company name", "Nombre de la empresa", "Назва компанії"),
  "Netto": ("Net", "Neto", "Нетто"),
@@ -730,6 +722,63 @@ T = {
  "Wygląd": ("Appearance", "Apariencia", "Вигляд"),
  "Własny kolor": ("Custom color", "Color personalizado", "Власний колір"),
  "Zmień logo": ("Change logo", "Cambiar logotipo", "Змінити логотип"),
+ "Synchronizuj od daty…": ("Sync from date…", "Sincronizar desde una fecha…", "Синхронізувати з дати…"),
+ "Synchronizacja od daty": ("Sync from date", "Sincronizar desde una fecha", "Синхронізація з дати"),
+ "Synchronizuj od %@": ("Sync from %@", "Sincronizar desde el %@", "Синхронізувати з %@"),
+ "Od dnia": ("From", "Desde", "З дати"),
+ "Postęp": ("Progress", "Progreso", "Прогрес"),
+ "Czeka na pobranie treści": ("Waiting for content download", "Pendientes de descargar contenido", "Очікують завантаження вмісту"),
+ "Szacowany czas": ("Estimated time", "Tiempo estimado", "Орієнтовний час"),
+ "co najmniej %lld godz.": ("at least %lld h", "al menos %lld h", "щонайменше %lld год"),
+ "Limity KSeF": ("KSeF limits", "Límites de KSeF", "Ліміти KSeF"),
+ "Lista faktur pojawia się od razu": ("The invoice list appears right away", "La lista de facturas aparece al instante", "Список рахунків-фактур з'являється одразу"),
+ "Treść faktur jest uzupełniana stopniowo": ("Invoice content is filled in gradually", "El contenido de las facturas se completa poco a poco", "Вміст рахунків-фактур доповнюється поступово"),
+ "Po przekroczeniu limitu aplikacja czeka": ("When the limit is reached, the app waits", "Al superar el límite, la aplicación espera", "Після перевищення ліміту застосунок чекає"),
+ "Starsze faktury": ("Older invoices", "Facturas anteriores", "Старіші рахунки-фактури"),
+ "Aplikacja pobierze faktury zakupowe i sprzedażowe z KSeF od wybranego dnia. Faktury już zapisane w aplikacji nie zostaną zdublowane.":
+   ("The app will download purchase and sales invoices from KSeF starting from the selected day. Invoices already saved in the app will not be duplicated.",
+    "La aplicación descargará de KSeF las facturas de compra y de venta a partir del día seleccionado. Las facturas ya guardadas en la aplicación no se duplicarán.",
+    "Застосунок завантажить із KSeF вхідні та вихідні рахунки-фактури, починаючи з вибраного дня. Рахунки-фактури, вже збережені в застосунку, не дублюватимуться."),
+ "To minimum wynikające z limitu KSeF. Kolejne partie aplikacja pobiera przy każdej synchronizacji: po otwarciu aplikacji, po przeciągnięciu listy w dół i w tle, gdy pozwoli na to iOS.":
+   ("This is the minimum set by the KSeF limit. The app downloads the next batches during every sync: when you open the app, when you pull the list down, and in the background when iOS allows it.",
+    "Es el mínimo que impone el límite de KSeF. La aplicación descarga los siguientes lotes en cada sincronización: al abrir la aplicación, al deslizar la lista hacia abajo y en segundo plano cuando iOS lo permite.",
+    "Це мінімум, зумовлений лімітом KSeF. Наступні частини застосунок завантажує під час кожної синхронізації: після відкриття застосунку, після потягування списку донизу та у фоні, коли це дозволяє iOS."),
+ "Faktury trafiają do aplikacji z numerem, sprzedawcą i kwotą zaraz po synchronizacji. KSeF pozwala zapytać o listę %lld razy na godzinę, a jedno zapytanie obejmuje do %lld dni, więc długi zakres zużywa kilka zapytań. Nie powtarzaj synchronizacji od daty kilka razy z rzędu.":
+   ("Invoices appear in the app with their number, seller and amount right after the sync. KSeF allows %lld list requests per hour and one request covers up to %lld days, so a long range uses several requests. Avoid repeating a sync from date several times in a row.",
+    "Las facturas aparecen en la aplicación con su número, vendedor e importe justo después de la sincronización. KSeF permite %lld consultas de la lista por hora y cada consulta abarca hasta %lld días, así que un rango largo consume varias. No repitas la sincronización desde una fecha varias veces seguidas.",
+    "Рахунки-фактури з'являються в застосунку з номером, продавцем і сумою одразу після синхронізації. KSeF дозволяє %lld запитів списку на годину, а один запит охоплює до %lld днів, тож довгий період використовує кілька запитів. Не повторюйте синхронізацію з дати кілька разів поспіль."),
+ "Pozycje, termin płatności i numer konta do przelewu są w treści faktury. KSeF wydaje ją najwyżej %lld razy na godzinę i %lld razy na minutę. Przy 300 fakturach to co najmniej %lld godz., a w praktyce zwykle dłużej, bo pobieranie postępuje tylko podczas synchronizacji.":
+   ("Line items, the due date and the bank account for the transfer are in the invoice content. KSeF releases it at most %lld times per hour and %lld times per minute. For 300 invoices that is at least %lld h, and usually longer in practice, because downloading only progresses during syncs.",
+    "Las líneas, la fecha de vencimiento y la cuenta bancaria para la transferencia están en el contenido de la factura. KSeF lo entrega como máximo %lld veces por hora y %lld veces por minuto. Con 300 facturas son al menos %lld h, y en la práctica suele ser más, porque la descarga solo avanza durante las sincronizaciones.",
+    "Позиції, термін оплати й номер рахунку для переказу містяться у вмісті рахунку-фактури. KSeF видає його щонайбільше %lld разів на годину і %lld разів на хвилину. Для 300 рахунків-фактур це щонайменше %lld год, а на практиці зазвичай довше, бо завантаження триває лише під час синхронізації."),
+ "Gdy KSeF chwilowo wstrzyma pobieranie, aplikacja zapamiętuje, na czym skończyła, i wraca do kolejki o wskazanej przez KSeF porze. Nic nie trzeba robić ręcznie.":
+   ("When KSeF temporarily pauses downloads, the app remembers where it stopped and resumes the queue at the time KSeF indicates. You don't need to do anything.",
+    "Cuando KSeF pausa temporalmente las descargas, la aplicación recuerda dónde se quedó y reanuda la cola a la hora que indique KSeF. No tienes que hacer nada.",
+    "Коли KSeF тимчасово призупиняє завантаження, застосунок запам'ятовує, де зупинився, і повертається до черги в час, указаний KSeF. Нічого не потрібно робити вручну."),
+ "KSeF jest obowiązkowy od 1 lutego 2026 r. Wcześniejsze faktury są w nim tylko wtedy, gdy sprzedawca wysłał je dobrowolnie.":
+   ("KSeF has been mandatory since 1 February 2026. Earlier invoices are in it only if the seller sent them voluntarily.",
+    "KSeF es obligatorio desde el 1 de febrero de 2026. Las facturas anteriores solo están en él si el vendedor las envió voluntariamente.",
+    "KSeF обов'язковий з 1 лютого 2026 р. Раніші рахунки-фактури є в ньому лише тоді, коли продавець надіслав їх добровільно."),
+ "Limity ustala Ministerstwo Finansów i dotyczą każdej aplikacji korzystającej z KSeF. Przy wielu fakturach pełne pobranie może potrwać od kilku godzin do kilku dni.":
+   ("The limits are set by the Polish Ministry of Finance and apply to every app that uses KSeF. With many invoices, a full download can take from a few hours to a few days.",
+    "Los límites los fija el Ministerio de Finanzas de Polonia y se aplican a todas las aplicaciones que usan KSeF. Con muchas facturas, la descarga completa puede tardar desde unas horas hasta varios días.",
+    "Ліміти встановлює Міністерство фінансів Польщі, і вони стосуються кожного застосунку, що працює з KSeF. За великої кількості рахунків-фактур повне завантаження може тривати від кількох годин до кількох днів."),
+ "KSeF wydaje treść najwyżej %lld faktur na godzinę, więc potrwa to co najmniej %lld godz.":
+   ("KSeF releases the content of at most %lld invoices per hour, so this will take at least %lld h.",
+    "KSeF entrega el contenido de como máximo %lld facturas por hora, así que tardará al menos %lld h.",
+    "KSeF видає вміст щонайбільше %lld рахунків-фактур на годину, тож це триватиме щонайменше %lld год."),
+ "Pierwsza synchronizacja pobiera faktury z ostatnich %lld dni. Starsze pobierzesz synchronizacją od daty.":
+   ("The first sync downloads invoices from the last %lld days. You can get older ones with a sync from date.",
+    "La primera sincronización descarga las facturas de los últimos %lld días. Las anteriores puedes obtenerlas con la sincronización desde una fecha.",
+    "Перша синхронізація завантажує рахунки-фактури за останні %lld днів. Старіші можна отримати синхронізацією з дати."),
+ "KSeF pozwala zapytać o listę faktur 20 razy na godzinę i pobrać treść 64 faktur na godzinę. Po przekroczeniu limitu aplikacja poda, kiedy można spróbować ponownie, a kolejkę faktur wznowi sama.":
+   ("KSeF allows 20 invoice list requests per hour and the content of 64 invoices per hour. When a limit is exceeded, the app tells you when you can try again and resumes the invoice queue on its own.",
+    "KSeF permite 20 consultas de la lista de facturas por hora y descargar el contenido de 64 facturas por hora. Si se supera un límite, la aplicación te indicará cuándo volver a intentarlo y reanudará sola la cola de facturas.",
+    "KSeF дозволяє 20 запитів списку рахунків-фактур на годину та завантаження вмісту 64 рахунків-фактур на годину. Після перевищення ліміту застосунок повідомить, коли можна спробувати знову, і сам відновить чергу."),
+ "Naciśnij „Synchronizuj teraz” albo przeciągnij listę faktur w dół. Aplikacja najpierw pobierze listę faktur z ostatnich 60 dni, a potem ich treść. KSeF wydaje treść najwyżej 64 faktur na godzinę, więc przy dużej liczbie faktur będzie ona uzupełniana przy kolejnych synchronizacjach, nawet przez kilka dni. Starsze faktury pobierzesz w Ustawieniach → Połączenie z KSeF → „Synchronizuj od daty…”.":
+   ("Tap “Sync now” or pull down the invoice list. The app first downloads the list of invoices from the last 60 days and then their content. KSeF releases the content of at most 64 invoices per hour, so with many invoices it is filled in during later syncs, possibly over several days. You can get older invoices in Settings → KSeF connection → “Sync from date…”.",
+    "Pulsa «Sincronizar ahora» o desliza hacia abajo la lista de facturas. La aplicación descarga primero la lista de facturas de los últimos 60 días y después su contenido. KSeF entrega el contenido de como máximo 64 facturas por hora, así que con muchas facturas se completará en sincronizaciones posteriores, incluso durante varios días. Las facturas anteriores puedes obtenerlas en Ajustes → Conexión con KSeF → «Sincronizar desde una fecha…».",
+    "Натисніть «Синхронізувати зараз» або потягніть список рахунків-фактур донизу. Застосунок спершу завантажить список рахунків-фактур за останні 60 днів, а потім їхній вміст. KSeF видає вміст щонайбільше 64 рахунків-фактур на годину, тож за великої кількості він доповнюватиметься під час наступних синхронізацій, навіть кілька днів. Старіші рахунки-фактури можна отримати в Налаштування → Підключення до KSeF → «Синхронізувати з дати…»."),
 }
 
 INFO_PLIST = {

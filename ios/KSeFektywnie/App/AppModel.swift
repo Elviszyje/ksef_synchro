@@ -299,8 +299,14 @@ final class AppModel {
         await sync(allCompanies && !connected.isEmpty ? connected : [company])
     }
 
+    /// Synchronizacja aktywnej firmy od wybranego dnia — dociąga faktury starsze niż ostatnia synchronizacja.
+    func sync(from day: Date) async {
+        guard let company else { return }
+        await sync([company], from: Calendar.current.startOfDay(for: day))
+    }
+
     /// Synchronizuje podane firmy po kolei i pokazuje jeden komunikat (z nazwami firm, gdy jest ich kilka).
-    private func sync(_ targets: [Company]) async {
+    private func sync(_ targets: [Company], from: Date? = nil) async {
         guard !targets.isEmpty, !syncInProgress else { return }
         syncInProgress = true
         defer { syncInProgress = false }
@@ -310,7 +316,7 @@ final class AppModel {
             let prefix = targets.count > 1 ? "\(target.name): " : ""
             do {
                 let service = KSeFSyncService(company: target, source: try makeClient(for: target), db: database, device: deviceID)
-                messages.append(prefix + SyncSummary.text(try await service.run()))
+                messages.append(prefix + SyncSummary.text(try await service.run(from: from)))
             } catch {
                 failed = true
                 messages.append(prefix + error.userMessage)

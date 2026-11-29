@@ -37,6 +37,39 @@ public struct KSeFSyncService: Sendable {
         return max(mandatoryStart, now.addingTimeInterval(-365 * 24 * 3600))
     }
 
+    /// Pierwsza synchronizacja faktur zakupowych sięga 60 dni wstecz; starsze można dociągnąć
+    /// synchronizacją od wybranej daty (`run(from:)`).
+    public static let initialPurchaseLookbackDays = 60
+
+    public static func initialPurchaseFrom(_ now: Date) -> Date {
+        now.addingTimeInterval(-TimeInterval(initialPurchaseLookbackDays) * 24 * 3600)
+    }
+
+    /// Limity API KSeF 2.0 na produkcji (dokumentacja MF, limity/limity-api.md). Środowisko testowe
+    /// ma je dziesięciokrotnie wyższe. Pokazujemy je użytkownikowi, żeby wiedział, skąd czas oczekiwania.
+    public enum Limits {
+        /// Pobranie treści (XML) jednej faktury: GET /invoices/ksef/{ksefNumber}.
+        public static let xmlPerHour = 64
+        public static let xmlPerMinute = 16
+        /// Zapytania o listę faktur: POST /invoices/query/metadata.
+        public static let metadataQueriesPerHour = 20
+        /// Jedno zapytanie o listę obejmuje najwyżej tyle dni; dłuższe zakresy klient dzieli.
+        public static let daysPerQuery = 89
+    }
+
+    /// Najkrótszy czas pobrania treści `count` faktur przy limicie godzinowym KSeF, w pełnych godzinach.
+    public static func minimumXMLHours(for count: Int) -> Int {
+        count <= 0 ? 0 : (count + Limits.xmlPerHour - 1) / Limits.xmlPerHour
+    }
+
+    /// Początek zakresu zapytania. Kursor i tak przesuwa się na „teraz”, więc wybrana data późniejsza
+    /// niż to, co jeszcze nie zostało pobrane, zostawiłaby trwałą lukę — wtedy wygrywa wcześniejsza.
+    /// - Parameter notYetFetched: od kiedy brakuje danych (kursor albo domyślny start); `nil` = brak ograniczenia.
+    static func rangeStart(requested: Date?, notYetFetched: Date?, fallback: Date) -> Date {
+        guard let requested else { return notYetFetched ?? fallback }
+        return notYetFetched.map { min($0, requested) } ?? requested
+    }
+
     let company: Company
     let source: any KSeFInvoiceSource
     let invoices: InvoiceRepository
@@ -54,7 +87,8 @@ public struct KSeFSyncService: Sendable {
     }
 
     /// - Parameters:
-    ///   - from: początek zakresu; domyślnie ostatnia synchronizacja albo 30 dni wstecz.
+    ///   - from: początek zakresu (synchronizacja od wybranej daty); domyślnie ostatnia synchronizacja
+    ///     albo `initialPurchaseLookbackDays` wstecz. Nie przesuwa startu później niż kursor.
     ///   - xmlBudget: ile XML pobrać w tym przebiegu (limit KSeF ok. 64/h).
     public func run(from: Date? = nil, now: Date = Date(), xmlBudget: Int = 20,
                     progress: @Sendable (String) -> Void = { _ in }) async throws -> Result {
@@ -67,7 +101,8 @@ public struct KSeFSyncService: Sendable {
             log.currentStage = "Pobieranie listy faktur…"
             try store.save(log)
             progress(log.currentStage)
-            let dateFrom = from ?? company.lastSyncAt ?? now.addingTimeInterval(-30 * 24 * 3600)
+            let dateFrom = Self.rangeStart(requested: from, notYetFetched: company.lastSyncAt,
+                                           fallback: Self.initialPurchaseFrom(now))
             let headers = try await source.purchaseInvoiceMetadata(from: dateFrom, to: now, pageSize: 250)
             let today = LocalDate(now)
             let fromMetadata = headers
@@ -112,7 +147,8 @@ public struct KSeFSyncService: Sendable {
     /// zapytaniu; błąd jest zwracany (nie rzucany), żeby nie przerywać synchronizacji zakupów.
     func enqueueSales(from: Date?, now: Date) async -> String? {
         do {
-            let salesFrom = try from ?? store.lastSalesSync() ?? Self.initialSalesFrom(now)
+            let salesCursor = try store.lastSalesSync() ?? Self.initialSalesFrom(now)
+            let salesFrom = Self.rangeStart(requested: from, notYetFetched: salesCursor, fallback: salesCursor)
             let headers = try await source.salesInvoiceMetadata(from: salesFrom, to: now, pageSize: 250)
             var unknown: [String] = []
             for header in headers {

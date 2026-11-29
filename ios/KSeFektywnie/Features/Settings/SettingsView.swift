@@ -1,6 +1,7 @@
 import SwiftUI
 import Domain
 import KSeFClient
+import AppServices
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
@@ -296,12 +297,21 @@ struct KSeFSettingsView: View {
                 }
                 .disabled(model.ksefToken == nil || model.syncInProgress)
                 if let message = model.syncMessage { Text(message).font(.appFootnote) }
+
+                NavigationLink { SyncFromDateView() } label: {
+                    Label("Synchronizuj od daty…", systemImage: "calendar.badge.clock")
+                }
+                .disabled(model.ksefToken == nil)
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
+                    Text("Pierwsza synchronizacja pobiera faktury z ostatnich \(KSeFSyncService.initialPurchaseLookbackDays) dni. Starsze pobierzesz synchronizacją od daty.")
                     if let last = model.company?.lastSyncAt {
                         Text("Ostatnia synchronizacja: \(last.formatted(date: .abbreviated, time: .shortened))")
                     }
-                    if pendingXML > 0 { Text("Faktury czekające na pobranie treści: \(pendingXML)") }
+                    if pendingXML > 0 {
+                        Text("Faktury czekające na pobranie treści: \(pendingXML)")
+                        Text("KSeF wydaje treść najwyżej \(KSeFSyncService.Limits.xmlPerHour) faktur na godzinę, więc potrwa to co najmniej \(KSeFSyncService.minimumXMLHours(for: pendingXML)) godz.")
+                    }
                 }
             }
 

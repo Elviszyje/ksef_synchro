@@ -26,14 +26,14 @@ struct KSeFGuideView: View {
              body: "Otwórz Ustawienia → Połączenie z KSeF. Wybierz środowisko Produkcyjne, sprawdź NIP, wklej token, naciśnij „Zapisz token”, a potem „Testuj połączenie”. Token zostaje tylko w pęku kluczy tego iPhone'a.",
              symbol: "iphone"),
         Step(id: 6, title: "Pierwsza synchronizacja",
-             body: "Naciśnij „Synchronizuj teraz” albo przeciągnij listę faktur w dół. Aplikacja najpierw pobierze listę faktur z ostatnich 30 dni, a potem ich treść. KSeF pozwala pobrać około 64 faktur na godzinę, więc przy dużej liczbie faktur treść będzie uzupełniana przy kolejnych synchronizacjach.",
+             body: "Naciśnij „Synchronizuj teraz” albo przeciągnij listę faktur w dół. Aplikacja najpierw pobierze listę faktur z ostatnich 60 dni, a potem ich treść. KSeF wydaje treść najwyżej 64 faktur na godzinę, więc przy dużej liczbie faktur będzie ona uzupełniana przy kolejnych synchronizacjach, nawet przez kilka dni. Starsze faktury pobierzesz w Ustawieniach → Połączenie z KSeF → „Synchronizuj od daty…”.",
              symbol: "arrow.triangle.2.circlepath"),
     ]
 
     static let problems: [(LocalizedStringResource, LocalizedStringResource)] = [
         ("Błąd 401", "Token jest nieprawidłowy, wygasł albo został wygenerowany dla innego NIP. Wygeneruj nowy token."),
         ("Błąd 403", "Token nie ma potrzebnych uprawnień. Wygeneruj token z uprawnieniem do przeglądania faktur."),
-        ("Limit zapytań", "KSeF czasowo ogranicza liczbę zapytań. Aplikacja poda, kiedy można spróbować ponownie."),
+        ("Limit zapytań", "KSeF pozwala zapytać o listę faktur 20 razy na godzinę i pobrać treść 64 faktur na godzinę. Po przekroczeniu limitu aplikacja poda, kiedy można spróbować ponownie, a kolejkę faktur wznowi sama."),
         ("Środowisko testowe", "Środowisko testowe ma osobne dane i osobne tokeny. Token z produkcji nie działa na teście i odwrotnie."),
         ("Nowy telefon", "Token nie jest przenoszony na inne urządzenia. Na nowym iPhonie wklej token ponownie albo wygeneruj nowy."),
     ]

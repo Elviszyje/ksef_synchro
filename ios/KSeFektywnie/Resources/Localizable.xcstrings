@@ -717,6 +717,28 @@
         }
       }
     },
+    "Aplikacja pobierze faktury zakupowe i sprzedażowe z KSeF od wybranego dnia. Faktury już zapisane w aplikacji nie zostaną zdublowane.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app will download purchase and sales invoices from KSeF starting from the selected day. Invoices already saved in the app will not be duplicated."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La aplicación descargará de KSeF las facturas de compra y de venta a partir del día seleccionado. Las facturas ya guardadas en la aplicación no se duplicarán."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Застосунок завантажить із KSeF вхідні та вихідні рахунки-фактури, починаючи з вибраного дня. Рахунки-фактури, вже збережені в застосунку, не дублюватимуться."
+          }
+        }
+      }
+    },
     "Bank": {
       "localizations": {
         "en": {
@@ -1439,6 +1461,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Що вам потрібно"
+          }
+        }
+      }
+    },
+    "Czeka na pobranie treści": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for content download"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendientes de descargar contenido"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очікують завантаження вмісту"
           }
         }
       }
@@ -2558,6 +2602,28 @@
         }
       }
     },
+    "Faktury trafiają do aplikacji z numerem, sprzedawcą i kwotą zaraz po synchronizacji. KSeF pozwala zapytać o listę %lld razy na godzinę, a jedno zapytanie obejmuje do %lld dni, więc długi zakres zużywa kilka zapytań. Nie powtarzaj synchronizacji od daty kilka razy z rzędu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoices appear in the app with their number, seller and amount right after the sync. KSeF allows %lld list requests per hour and one request covers up to %lld days, so a long range uses several requests. Avoid repeating a sync from date several times in a row."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las facturas aparecen en la aplicación con su número, vendedor e importe justo después de la sincronización. KSeF permite %lld consultas de la lista por hora y cada consulta abarca hasta %lld días, así que un rango largo consume varias. No repitas la sincronización desde una fecha varias veces seguidas."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рахунки-фактури з'являються в застосунку з номером, продавцем і сумою одразу після синхронізації. KSeF дозволяє %lld запитів списку на годину, а один запит охоплює до %lld днів, тож довгий період використовує кілька запитів. Не повторюйте синхронізацію з дати кілька разів поспіль."
+          }
+        }
+      }
+    },
     "Faktury w innych walutach (%lld) nie są wliczane do sum.": {
       "localizations": {
         "en": {
@@ -2928,6 +2994,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Формат файлу: %@"
+          }
+        }
+      }
+    },
+    "Gdy KSeF chwilowo wstrzyma pobieranie, aplikacja zapamiętuje, na czym skończyła, i wraca do kolejki o wskazanej przez KSeF porze. Nic nie trzeba robić ręcznie.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When KSeF temporarily pauses downloads, the app remembers where it stopped and resumes the queue at the time KSeF indicates. You don't need to do anything."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando KSeF pausa temporalmente las descargas, la aplicación recuerda dónde se quedó y reanuda la cola a la hora que indique KSeF. No tienes que hacer nada."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коли KSeF тимчасово призупиняє завантаження, застосунок запам'ятовує, де зупинився, і повертається до черги в час, указаний KSeF. Нічого не потрібно робити вручну."
           }
         }
       }
@@ -3378,24 +3466,24 @@
     "KSeF": {
       "shouldTranslate": false
     },
-    "KSeF czasowo ogranicza liczbę zapytań. Aplikacja poda, kiedy można spróbować ponownie.": {
+    "KSeF jest obowiązkowy od 1 lutego 2026 r. Wcześniejsze faktury są w nim tylko wtedy, gdy sprzedawca wysłał je dobrowolnie.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "KSeF temporarily limits the number of requests. The app will tell you when you can try again."
+            "value": "KSeF has been mandatory since 1 February 2026. Earlier invoices are in it only if the seller sent them voluntarily."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "KSeF limita temporalmente el número de solicitudes. La aplicación te indicará cuándo volver a intentarlo."
+            "value": "KSeF es obligatorio desde el 1 de febrero de 2026. Las facturas anteriores solo están en él si el vendedor las envió voluntariamente."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "KSeF тимчасово обмежує кількість запитів. Застосунок підкаже, коли можна спробувати знову."
+            "value": "KSeF обов'язковий з 1 лютого 2026 р. Раніші рахунки-фактури є в ньому лише тоді, коли продавець надіслав їх добровільно."
           }
         }
       }
@@ -3466,6 +3554,28 @@
         }
       }
     },
+    "KSeF pozwala zapytać o listę faktur 20 razy na godzinę i pobrać treść 64 faktur na godzinę. Po przekroczeniu limitu aplikacja poda, kiedy można spróbować ponownie, a kolejkę faktur wznowi sama.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KSeF allows 20 invoice list requests per hour and the content of 64 invoices per hour. When a limit is exceeded, the app tells you when you can try again and resumes the invoice queue on its own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KSeF permite 20 consultas de la lista de facturas por hora y descargar el contenido de 64 facturas por hora. Si se supera un límite, la aplicación te indicará cuándo volver a intentarlo y reanudará sola la cola de facturas."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KSeF дозволяє 20 запитів списку рахунків-фактур на годину та завантаження вмісту 64 рахунків-фактур на годину. Після перевищення ліміту застосунок повідомить, коли можна спробувати знову, і сам відновить чергу."
+          }
+        }
+      }
+    },
     "KSeF przetwarza fakturę. Zwykle trwa to kilka sekund, czasem dłużej.": {
       "localizations": {
         "en": {
@@ -3484,6 +3594,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "KSeF обробляє рахунок-фактуру. Зазвичай це триває кілька секунд, іноді довше."
+          }
+        }
+      }
+    },
+    "KSeF wydaje treść najwyżej %lld faktur na godzinę, więc potrwa to co najmniej %lld godz.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KSeF releases the content of at most %lld invoices per hour, so this will take at least %lld h."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KSeF entrega el contenido de como máximo %lld facturas por hora, así que tardará al menos %lld h."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KSeF видає вміст щонайбільше %lld рахунків-фактур на годину, тож це триватиме щонайменше %lld год."
           }
         }
       }
@@ -4016,6 +4148,50 @@
         }
       }
     },
+    "Limity KSeF": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KSeF limits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límites de KSeF"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ліміти KSeF"
+          }
+        }
+      }
+    },
+    "Limity ustala Ministerstwo Finansów i dotyczą każdej aplikacji korzystającej z KSeF. Przy wielu fakturach pełne pobranie może potrwać od kilku godzin do kilku dni.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The limits are set by the Polish Ministry of Finance and apply to every app that uses KSeF. With many invoices, a full download can take from a few hours to a few days."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los límites los fija el Ministerio de Finanzas de Polonia y se aplican a todas las aplicaciones que usan KSeF. Con muchas facturas, la descarga completa puede tardar desde unas horas hasta varios días."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ліміти встановлює Міністерство фінансів Польщі, і вони стосуються кожного застосунку, що працює з KSeF. За великої кількості рахунків-фактур повне завантаження може тривати від кількох годин до кількох днів."
+          }
+        }
+      }
+    },
     "Lista": {
       "localizations": {
         "en": {
@@ -4034,6 +4210,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Список"
+          }
+        }
+      }
+    },
+    "Lista faktur pojawia się od razu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The invoice list appears right away"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lista de facturas aparece al instante"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Список рахунків-фактур з'являється одразу"
           }
         }
       }
@@ -4424,24 +4622,24 @@
         }
       }
     },
-    "Naciśnij „Synchronizuj teraz” albo przeciągnij listę faktur w dół. Aplikacja najpierw pobierze listę faktur z ostatnich 30 dni, a potem ich treść. KSeF pozwala pobrać około 64 faktur na godzinę, więc przy dużej liczbie faktur treść będzie uzupełniana przy kolejnych synchronizacjach.": {
+    "Naciśnij „Synchronizuj teraz” albo przeciągnij listę faktur w dół. Aplikacja najpierw pobierze listę faktur z ostatnich 60 dni, a potem ich treść. KSeF wydaje treść najwyżej 64 faktur na godzinę, więc przy dużej liczbie faktur będzie ona uzupełniana przy kolejnych synchronizacjach, nawet przez kilka dni. Starsze faktury pobierzesz w Ustawieniach → Połączenie z KSeF → „Synchronizuj od daty…”.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap “Sync now” or pull down the invoice list. The app first downloads the list of invoices from the last 30 days and then their content. KSeF allows about 64 invoices per hour, so with many invoices the content is filled in during later syncs."
+            "value": "Tap “Sync now” or pull down the invoice list. The app first downloads the list of invoices from the last 60 days and then their content. KSeF releases the content of at most 64 invoices per hour, so with many invoices it is filled in during later syncs, possibly over several days. You can get older invoices in Settings → KSeF connection → “Sync from date…”."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulsa «Sincronizar ahora» o desliza hacia abajo la lista de facturas. La aplicación descarga primero la lista de facturas de los últimos 30 días y después su contenido. KSeF permite unas 64 facturas por hora, así que con muchas facturas el contenido se completará en sincronizaciones posteriores."
+            "value": "Pulsa «Sincronizar ahora» o desliza hacia abajo la lista de facturas. La aplicación descarga primero la lista de facturas de los últimos 60 días y después su contenido. KSeF entrega el contenido de como máximo 64 facturas por hora, así que con muchas facturas se completará en sincronizaciones posteriores, incluso durante varios días. Las facturas anteriores puedes obtenerlas en Ajustes → Conexión con KSeF → «Sincronizar desde una fecha…»."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Натисніть «Синхронізувати зараз» або потягніть список рахунків-фактур донизу. Застосунок спершу завантажить список рахунків-фактур за останні 30 днів, а потім їхній вміст. KSeF дозволяє завантажити близько 64 рахунків-фактур на годину, тож за великої кількості вміст буде доповнюватися під час наступних синхронізацій."
+            "value": "Натисніть «Синхронізувати зараз» або потягніть список рахунків-фактур донизу. Застосунок спершу завантажить список рахунків-фактур за останні 60 днів, а потім їхній вміст. KSeF видає вміст щонайбільше 64 рахунків-фактур на годину, тож за великої кількості він доповнюватиметься під час наступних синхронізацій, навіть кілька днів. Старіші рахунки-фактури можна отримати в Налаштування → Підключення до KSeF → «Синхронізувати з дати…»."
           }
         }
       }
@@ -5769,6 +5967,28 @@
         }
       }
     },
+    "Od dnia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З дати"
+          }
+        }
+      }
+    },
     "Odblokuj": {
       "localizations": {
         "en": {
@@ -6290,6 +6510,28 @@
         }
       }
     },
+    "Pierwsza synchronizacja pobiera faktury z ostatnich %lld dni. Starsze pobierzesz synchronizacją od daty.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first sync downloads invoices from the last %lld days. You can get older ones with a sync from date."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La primera sincronización descarga las facturas de los últimos %lld días. Las anteriores puedes obtenerlas con la sincronización desde una fecha."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перша синхронізація завантажує рахунки-фактури за останні %lld днів. Старіші можна отримати синхронізацією з дати."
+          }
+        }
+      }
+    },
     "Plik dla banku": {
       "localizations": {
         "en": {
@@ -6440,6 +6682,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Праворуч"
+          }
+        }
+      }
+    },
+    "Po przekroczeniu limitu aplikacja czeka": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the limit is reached, the app waits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al superar el límite, la aplicación espera"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Після перевищення ліміту застосунок чекає"
           }
         }
       }
@@ -7016,6 +7280,28 @@
         }
       }
     },
+    "Postęp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progress"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progreso"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прогрес"
+          }
+        }
+      }
+    },
     "Potwierdź": {
       "localizations": {
         "en": {
@@ -7210,6 +7496,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Позиції зі ставкою ZW потребують правової підстави звільнення від ПДВ."
+          }
+        }
+      }
+    },
+    "Pozycje, termin płatności i numer konta do przelewu są w treści faktury. KSeF wydaje ją najwyżej %lld razy na godzinę i %lld razy na minutę. Przy 300 fakturach to co najmniej %lld godz., a w praktyce zwykle dłużej, bo pobieranie postępuje tylko podczas synchronizacji.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line items, the due date and the bank account for the transfer are in the invoice content. KSeF releases it at most %lld times per hour and %lld times per minute. For 300 invoices that is at least %lld h, and usually longer in practice, because downloading only progresses during syncs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las líneas, la fecha de vencimiento y la cuenta bancaria para la transferencia están en el contenido de la factura. KSeF lo entrega como máximo %lld veces por hora y %lld veces por minuto. Con 300 facturas son al menos %lld h, y en la práctica suele ser más, porque la descarga solo avanza durante las sincronizaciones."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позиції, термін оплати й номер рахунку для переказу містяться у вмісті рахунку-фактури. KSeF видає його щонайбільше %lld разів на годину і %lld разів на хвилину. Для 300 рахунків-фактур це щонайменше %lld год, а на практиці зазвичай довше, бо завантаження триває лише під час синхронізації."
           }
         }
       }
@@ -8446,6 +8754,28 @@
         }
       }
     },
+    "Starsze faktury": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Older invoices"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facturas anteriores"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Старіші рахунки-фактури"
+          }
+        }
+      }
+    },
     "Status": {
       "localizations": {
         "en": {
@@ -8600,6 +8930,72 @@
         }
       }
     },
+    "Synchronizacja od daty": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync from date"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizar desde una fecha"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронізація з дати"
+          }
+        }
+      }
+    },
+    "Synchronizuj od %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync from %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizar desde el %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронізувати з %@"
+          }
+        }
+      }
+    },
+    "Synchronizuj od daty…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync from date…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizar desde una fecha…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронізувати з дати…"
+          }
+        }
+      }
+    },
     "Synchronizuj teraz": {
       "localizations": {
         "en": {
@@ -8728,6 +9124,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Шаблони рахунків-фактур"
+          }
+        }
+      }
+    },
+    "Szacowany czas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated time"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo estimado"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Орієнтовний час"
           }
         }
       }
@@ -9062,6 +9480,28 @@
         }
       }
     },
+    "To minimum wynikające z limitu KSeF. Kolejne partie aplikacja pobiera przy każdej synchronizacji: po otwarciu aplikacji, po przeciągnięciu listy w dół i w tle, gdy pozwoli na to iOS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is the minimum set by the KSeF limit. The app downloads the next batches during every sync: when you open the app, when you pull the list down, and in the background when iOS allows it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es el mínimo que impone el límite de KSeF. La aplicación descarga los siguientes lotes en cada sincronización: al abrir la aplicación, al deslizar la lista hacia abajo y en segundo plano cuando iOS lo permite."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це мінімум, зумовлений лімітом KSeF. Наступні частини застосунок завантажує під час кожної синхронізації: після відкриття застосунку, після потягування списку донизу та у фоні, коли це дозволяє iOS."
+          }
+        }
+      }
+    },
     "Token": {
       "localizations": {
         "en": {
@@ -9322,6 +9762,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вміст рахунків-фактур (%lld) буде завантажено під час наступної синхронізації."
+          }
+        }
+      }
+    },
+    "Treść faktur jest uzupełniana stopniowo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoice content is filled in gradually"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El contenido de las facturas se completa poco a poco"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вміст рахунків-фактур доповнюється поступово"
           }
         }
       }
@@ -11927,6 +12389,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Звільнення від ПДВ"
+          }
+        }
+      }
+    },
+    "co najmniej %lld godz.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "at least %lld h"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "al menos %lld h"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "щонайменше %lld год"
           }
         }
       }
