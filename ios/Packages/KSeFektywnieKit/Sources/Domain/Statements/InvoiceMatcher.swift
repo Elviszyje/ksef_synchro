@@ -126,3 +126,43 @@ public enum InvoiceMatcher {
         }.joined()
     }
 }
+
+// MARK: - Przydział dopasowań w aplikacji
+
+/// Kandydat z datą wystawienia — przelew nie może opłacić faktury wystawionej później
+/// (przy dopasowaniu po samej kwocie).
+public protocol DatedMatchCandidate: MatchCandidate {
+    var issueDate: LocalDate { get }
+}
+
+extension Invoice: DatedMatchCandidate {}
+
+extension InvoiceMatcher {
+    /// Dopasowania do zapisu na wyciągu. W odróżnieniu od `match` (zgodnego z Django, testowanego
+    /// golden files) każda faktura trafia najwyżej do jednej transakcji, a pewniejsze dopasowania
+    /// rezerwują faktury przed słabszymi. Sama zgodność kwoty (niska pewność) jest proponowana tylko,
+    /// gdy faktura była wystawiona nie później niż przelew, a opis nie podaje innego numeru faktury —
+    /// inaczej np. dwanaście przelewów po 1500 zł trafiało do jednej faktury z kolejnego miesiąca.
+    /// - Parameter dates: data każdej transakcji, w tej samej kolejności co `transactions`.
+    public static func assign<C: DatedMatchCandidate>(_ transactions: [MatchableTransaction], dates: [LocalDate],
+                                                      candidates: [C]) -> [InvoiceMatch<C.ID>] {
+        precondition(transactions.count == dates.count)
+        var remaining = candidates
+        var assigned = Set<Int>()
+        var results: [InvoiceMatch<C.ID>] = []
+        for tier in [MatchConfidence.high, .medium, .low] {
+            for (index, tx) in transactions.enumerated() where !tx.isCredit && !assigned.contains(index) {
+                var pool = remaining.filter { key($0.amountGross) == key(tx.amount) }
+                if tier == .low {
+                    if invoiceNumberPattern.search(tx.description) != nil { continue }
+                    pool = pool.filter { $0.issueDate <= dates[index] }
+                }
+                guard !pool.isEmpty, let (invoice, type, confidence) = bestMatch(tx, pool), confidence == tier else { continue }
+                results.append(InvoiceMatch(transactionIndex: index, invoiceID: invoice.id, type: type, confidence: confidence))
+                remaining.removeAll { $0.id == invoice.id }
+                assigned.insert(index)
+            }
+        }
+        return results.sorted { $0.transactionIndex < $1.transactionIndex }
+    }
+}

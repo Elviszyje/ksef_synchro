@@ -37,7 +37,7 @@ struct StatementsView: View {
                     ContentUnavailableView {
                         Label("Brak wyciągów", systemImage: "tray.and.arrow.down")
                     } description: {
-                        Text("Pobierz wyciąg z bankowości (MT940, CSV Erste lub VeloBank, historia transakcji Millennium w CSV, XLS lub HTML) i zaimportuj go, aby rozliczyć przekazane do opłacenia faktury.")
+                        Text("Pobierz wyciąg z bankowości (MT940, CSV Erste lub VeloBank, historia transakcji Millennium w CSV, XLS lub HTML) i zaimportuj go, aby rozliczyć nieopłacone faktury.")
                     } actions: {
                         Button("Importuj wyciąg") { importing = true }.buttonStyle(.appPrimaryCompact)
                     }
@@ -124,11 +124,30 @@ struct StatementReviewView: View {
     @State private var assigning: BankTransaction?
     @State private var confirmAll = false
     @State private var message: String?
+    @State private var info: String?
+    /// Rachunki z wyciągów, których użytkownik nie chciał dodać (numery rozdzielone przecinkami).
+    @AppStorage("declinedStatementAccounts") private var declinedAccounts = ""
 
     private var debits: [ReviewedTransaction] { rows.filter(\.transaction.isDebit) }
     private var credits: [ReviewedTransaction] { rows.filter { !$0.transaction.isDebit } }
     private var confirmedCount: Int { rows.flatMap(\.matches).filter(\.match.isConfirmed).count }
     private var isConfirmed: Bool { statement?.status == .confirmed }
+    /// Niepotwierdzone propozycje automatu, które da się potwierdzić zbiorczo.
+    private var bulkConfirmable: Int {
+        rows.flatMap(\.matches).filter {
+            !$0.match.isConfirmed && $0.match.type != .manual && StatementRepository.bulkConfirmLevels.contains($0.match.confidence)
+        }.count
+    }
+
+    /// Rachunek z wyciągu (26 cyfr), którego firma nie ma na liście swoich rachunków.
+    private var suggestedAccount: String? {
+        guard let raw = statement?.accountNumber, Validation.isValidNRB(raw) else { return nil }
+        var number = raw.uppercased().filter { ($0.isASCII && $0.isNumber) || $0.isLetter }
+        if number.hasPrefix("PL") { number.removeFirst(2) }
+        guard !model.bankAccounts.contains(where: { $0.accountNumber.filter { $0.isASCII && $0.isNumber } == number }),
+              !declinedAccounts.split(separator: ",").contains(Substring(number)) else { return nil }
+        return number
+    }
 
     var body: some View {
         List {
@@ -142,6 +161,59 @@ struct StatementReviewView: View {
                 }
             }
             if let message { Section { Text(message).foregroundStyle(Color.appDanger) } }
+
+            if let account = suggestedAccount {
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("Dodać ten rachunek do swoich rachunków?", systemImage: "building.columns")
+                            .font(.appHeadline)
+                        Text(account.groupedNRB).font(.appCaption.monospaced()).foregroundStyle(.secondary)
+                        Text("Wyciąg dotyczy tego rachunku. Po dodaniu możesz generować dla niego pliki przelewów.")
+                            .font(.appFootnote).foregroundStyle(.secondary)
+                        HStack {
+                            Button("Dodaj rachunek") {
+                                do { try model.addBankAccount(account, label: "") } catch { message = error.userMessage }
+                            }
+                            .buttonStyle(.appPrimaryCompact)
+                            Button("Nie teraz") {
+                                declinedAccounts = (declinedAccounts.split(separator: ",").map(String.init) + [account]).joined(separator: ",")
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                        .padding(.top, 2)
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+
+            if !isConfirmed && statement != nil {
+                Section {
+                    Button {
+                        do {
+                            let count = try model.statements?.rematch(statementID) ?? 0
+                            info = count == 0 ? String(localized: "Brak nowych dopasowań.")
+                                : String(localized: "Nowe propozycje dopasowań: \(count).")
+                            message = nil
+                        } catch {
+                            message = error.userMessage
+                        }
+                    } label: {
+                        Label("Dopasuj wszystkie", systemImage: "wand.and.stars")
+                    }
+                    .accessibilityIdentifier("rematch-statement")
+                    if bulkConfirmable > 0 {
+                        Button {
+                            _ = try? model.statements?.confirmProposals(statementID)
+                        } label: {
+                            Label("Potwierdź pewne i możliwe (\(bulkConfirmable))", systemImage: "checkmark.circle")
+                        }
+                        .accessibilityIdentifier("confirm-proposals")
+                    }
+                    if let info { Text(info).font(.appFootnote).foregroundStyle(.secondary) }
+                } footer: {
+                    Text("„Dopasuj wszystkie” szuka faktur od nowa, także tych pobranych z KSeF po imporcie wyciągu. Potwierdzone i ręczne dopasowania zostają. Dopasowania „niepewne” (sama kwota) sprawdź i potwierdź pojedynczo.")
+                }
+            }
 
             Section("Obciążenia") {
                 ForEach(debits) { row in

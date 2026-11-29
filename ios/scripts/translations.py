@@ -388,10 +388,6 @@ T = {
  "Obciążeń: %lld · dopasowanych: %lld": ("Debits: %lld · matched: %lld", "Cargos: %lld · conciliados: %lld", "Списань: %lld · зіставлено: %lld"),
  "Odznacz": ("Deselect", "Desmarcar", "Зняти вибір"),
  "Plik gotowy": ("File ready", "Archivo listo", "Файл готовий"),
- "Pobierz wyciąg z bankowości (MT940, CSV Erste lub VeloBank, historia transakcji Millennium w CSV, XLS lub HTML) i zaimportuj go, aby rozliczyć przekazane do opłacenia faktury.":
-   ("Download a statement from your online banking (MT940, Erste or VeloBank CSV, Millennium transaction history as CSV, XLS or HTML) and import it to settle invoices sent for payment.",
-    "Descarga un extracto de tu banca (MT940, CSV de Erste o VeloBank, historial de transacciones de Millennium en CSV, XLS o HTML) e impórtalo para conciliar las facturas enviadas para pago.",
-    "Завантажте виписку з інтернет-банкінгу (MT940, CSV Erste або VeloBank, історію транзакцій Millennium у CSV, XLS або HTML) та імпортуйте її, щоб розрахувати рахунки-фактури, передані до оплати."),
  "Potwierdź": ("Confirm", "Confirmar", "Підтвердити"),
  "Przypisz fakturę": ("Assign invoice", "Asignar factura", "Призначити рахунок-фактуру"),
  "Rachunek obciążany": ("Debited account", "Cuenta de cargo", "Рахунок списання"),
@@ -780,6 +776,24 @@ T = {
    ("Tap “Sync now” or pull down the invoice list. The app first downloads the list of invoices from the last 60 days and then their content. KSeF releases the content of at most 64 invoices per hour, so with many invoices it is filled in during later syncs, possibly over several days. You can get older invoices in Settings → KSeF connection → “Sync from date…”.",
     "Pulsa «Sincronizar ahora» o desliza hacia abajo la lista de facturas. La aplicación descarga primero la lista de facturas de los últimos 60 días y después su contenido. KSeF entrega el contenido de como máximo 64 facturas por hora, así que con muchas facturas se completará en sincronizaciones posteriores, incluso durante varios días. Las facturas anteriores puedes obtenerlas en Ajustes → Conexión con KSeF → «Sincronizar desde una fecha…».",
     "Натисніть «Синхронізувати зараз» або потягніть список рахунків-фактур донизу. Застосунок спершу завантажить список рахунків-фактур за останні 60 днів, а потім їхній вміст. KSeF видає вміст щонайбільше 64 рахунків-фактур на годину, тож за великої кількості він доповнюватиметься під час наступних синхронізацій, навіть кілька днів. Старіші рахунки-фактури можна отримати в Налаштування → Підключення до KSeF → «Синхронізувати з дати…»."),
+ "Pobierz wyciąg z bankowości (MT940, CSV Erste lub VeloBank, historia transakcji Millennium w CSV, XLS lub HTML) i zaimportuj go, aby rozliczyć nieopłacone faktury.":
+   ("Download a statement from your online banking (MT940, Erste or VeloBank CSV, Millennium transaction history as CSV, XLS or HTML) and import it to settle unpaid invoices.",
+    "Descarga un extracto de tu banca (MT940, CSV de Erste o VeloBank, historial de transacciones de Millennium en CSV, XLS o HTML) e impórtalo para conciliar las facturas pendientes de pago.",
+    "Завантажте виписку з інтернет-банкінгу (MT940, CSV Erste або VeloBank, історію транзакцій Millennium у CSV, XLS або HTML) та імпортуйте її, щоб розрахувати неоплачені рахунки-фактури."),
+ "Dopasuj wszystkie": ("Match all", "Emparejar todo", "Зіставити все"),
+ "Brak nowych dopasowań.": ("No new matches.", "No hay nuevas coincidencias.", "Нових зіставлень немає."),
+ "Nowe propozycje dopasowań: %lld.": ("New suggested matches: %lld.", "Nuevas coincidencias sugeridas: %lld.", "Нові запропоновані зіставлення: %lld."),
+ "Potwierdź pewne i możliwe (%lld)": ("Confirm certain and possible (%lld)", "Confirmar seguras y posibles (%lld)", "Підтвердити певні та можливі (%lld)"),
+ "Dodać ten rachunek do swoich rachunków?": ("Add this account to your accounts?", "¿Añadir esta cuenta a tus cuentas?", "Додати цей рахунок до ваших рахунків?"),
+ "Nie teraz": ("Not now", "Ahora no", "Не зараз"),
+ "Wyciąg dotyczy tego rachunku. Po dodaniu możesz generować dla niego pliki przelewów.":
+   ("The statement is for this account. Once added, you can generate transfer files for it.",
+    "El extracto corresponde a esta cuenta. Una vez añadida, podrás generar archivos de transferencias para ella.",
+    "Виписка стосується цього рахунку. Після додавання ви зможете створювати для нього файли переказів."),
+ "„Dopasuj wszystkie” szuka faktur od nowa, także tych pobranych z KSeF po imporcie wyciągu. Potwierdzone i ręczne dopasowania zostają. Dopasowania „niepewne” (sama kwota) sprawdź i potwierdź pojedynczo.":
+   ("“Match all” searches for invoices again, including those downloaded from KSeF after the statement was imported. Confirmed and manual matches are kept. Check and confirm “uncertain” matches (amount only) one by one.",
+    "«Emparejar todo» vuelve a buscar facturas, también las descargadas de KSeF después de importar el extracto. Las coincidencias confirmadas y manuales se mantienen. Revisa y confirma una a una las coincidencias «inciertas» (solo importe).",
+    "«Зіставити все» шукає рахунки-фактури заново, зокрема завантажені з KSeF після імпорту виписки. Підтверджені й ручні зіставлення залишаються. «Непевні» зіставлення (лише сума) перевірте й підтвердьте окремо."),
 }
 
 INFO_PLIST = {

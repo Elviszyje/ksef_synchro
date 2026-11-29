@@ -1069,6 +1069,28 @@
         }
       }
     },
+    "Brak nowych dopasowań.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No new matches."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay nuevas coincidencias."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нових зіставлень немає."
+          }
+        }
+      }
+    },
     "Brak numeru rachunku — faktury nie można dodać do przelewu.": {
       "localizations": {
         "en": {
@@ -2071,6 +2093,28 @@
         }
       }
     },
+    "Dodać ten rachunek do swoich rachunków?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add this account to your accounts?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Añadir esta cuenta a tus cuentas?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати цей рахунок до ваших рахунків?"
+          }
+        }
+      }
+    },
     "Dokumenty": {
       "localizations": {
         "en": {
@@ -2111,6 +2155,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Типовий"
+          }
+        }
+      }
+    },
+    "Dopasuj wszystkie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Match all"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emparejar todo"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зіставити все"
           }
         }
       }
@@ -5150,6 +5216,28 @@
         }
       }
     },
+    "Nie teraz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не зараз"
+          }
+        }
+      }
+    },
     "Nie udało się otworzyć bazy aplikacji. Twoje dane są bezpieczne — odblokuj telefon i spróbuj ponownie.": {
       "localizations": {
         "en": {
@@ -5608,6 +5696,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нові рахунки-фактури в KSeF"
+          }
+        }
+      }
+    },
+    "Nowe propozycje dopasowań: %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New suggested matches: %lld."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevas coincidencias sugeridas: %lld."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нові запропоновані зіставлення: %lld."
           }
         }
       }
@@ -6796,24 +6906,24 @@
         }
       }
     },
-    "Pobierz wyciąg z bankowości (MT940, CSV Erste lub VeloBank, historia transakcji Millennium w CSV, XLS lub HTML) i zaimportuj go, aby rozliczyć przekazane do opłacenia faktury.": {
+    "Pobierz wyciąg z bankowości (MT940, CSV Erste lub VeloBank, historia transakcji Millennium w CSV, XLS lub HTML) i zaimportuj go, aby rozliczyć nieopłacone faktury.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Download a statement from your online banking (MT940, Erste or VeloBank CSV, Millennium transaction history as CSV, XLS or HTML) and import it to settle invoices sent for payment."
+            "value": "Download a statement from your online banking (MT940, Erste or VeloBank CSV, Millennium transaction history as CSV, XLS or HTML) and import it to settle unpaid invoices."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descarga un extracto de tu banca (MT940, CSV de Erste o VeloBank, historial de transacciones de Millennium en CSV, XLS o HTML) e impórtalo para conciliar las facturas enviadas para pago."
+            "value": "Descarga un extracto de tu banca (MT940, CSV de Erste o VeloBank, historial de transacciones de Millennium en CSV, XLS o HTML) e impórtalo para conciliar las facturas pendientes de pago."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Завантажте виписку з інтернет-банкінгу (MT940, CSV Erste або VeloBank, історію транзакцій Millennium у CSV, XLS або HTML) та імпортуйте її, щоб розрахувати рахунки-фактури, передані до оплати."
+            "value": "Завантажте виписку з інтернет-банкінгу (MT940, CSV Erste або VeloBank, історію транзакцій Millennium у CSV, XLS або HTML) та імпортуйте її, щоб розрахувати неоплачені рахунки-фактури."
           }
         }
       }
@@ -7342,6 +7452,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Підтвердьте щонайменше одне зіставлення перед затвердженням виписки."
+          }
+        }
+      }
+    },
+    "Potwierdź pewne i możliwe (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm certain and possible (%lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar seguras y posibles (%lld)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підтвердити певні та можливі (%lld)"
           }
         }
       }
@@ -10982,6 +11114,28 @@
         }
       }
     },
+    "Wyciąg dotyczy tego rachunku. Po dodaniu możesz generować dla niego pliki przelewów.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The statement is for this account. Once added, you can generate transfer files for it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El extracto corresponde a esta cuenta. Una vez añadida, podrás generar archivos de transferencias para ella."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виписка стосується цього рахунку. Після додавання ви зможете створювати для нього файли переказів."
+          }
+        }
+      }
+    },
     "Wyciąg jest już zatwierdzony.": {
       "localizations": {
         "en": {
@@ -13095,6 +13249,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Жоден пакет не відповідає пошуку та фільтрам."
+          }
+        }
+      }
+    },
+    "„Dopasuj wszystkie” szuka faktur od nowa, także tych pobranych z KSeF po imporcie wyciągu. Potwierdzone i ręczne dopasowania zostają. Dopasowania „niepewne” (sama kwota) sprawdź i potwierdź pojedynczo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Match all” searches for invoices again, including those downloaded from KSeF after the statement was imported. Confirmed and manual matches are kept. Check and confirm “uncertain” matches (amount only) one by one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Emparejar todo» vuelve a buscar facturas, también las descargadas de KSeF después de importar el extracto. Las coincidencias confirmadas y manuales se mantienen. Revisa y confirma una a una las coincidencias «inciertas» (solo importe)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Зіставити все» шукає рахунки-фактури заново, зокрема завантажені з KSeF після імпорту виписки. Підтверджені й ручні зіставлення залишаються. «Непевні» зіставлення (лише сума) перевірте й підтвердьте окремо."
           }
         }
       }

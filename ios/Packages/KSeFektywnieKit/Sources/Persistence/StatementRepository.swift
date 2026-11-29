@@ -119,7 +119,7 @@ public struct StatementRepository: Sendable {
     }
 
     /// Import pliku: dekodowanie, rozpoznanie formatu, zapis transakcji i automatyczne dopasowanie
-    /// do faktur w statusie „przekazano do opłacenia”.
+    /// do nieopłaconych faktur (`autoMatch`).
     @discardableResult
     public func importStatement(fileName: String, data: Data, preferredBankKeys: [String] = [], now: Date = Date()) throws -> BankStatement {
         let content = try StatementImporter.decode(data)
@@ -129,22 +129,83 @@ public struct StatementRepository: Sendable {
                                           statementDate: parsed.statementDate, fileFormat: parsed.bankKey,
                                           rawContent: content, uploadedAt: now)
             try statement.insert(db)
-            var transactions: [BankTransaction] = []
             for tx in parsed.transactions {
                 let row = BankTransaction(statementID: statement.id, transactionDate: tx.transactionDate, valueDate: tx.valueDate,
                                           amount: tx.amount, currency: tx.currency, isDebit: !tx.isCredit,
                                           description: tx.description, counterparty: tx.counterparty,
                                           reference: String(tx.reference.prefix(35)))
                 try row.insert(db)
-                transactions.append(row)
             }
-            let candidates = try Invoice.filter(Column("companyId") == companyID)
-                .filter(Column("status") == InvoiceStatus.sentForPayment.rawValue).fetchAll(db)
-            for match in InvoiceMatcher.match(transactions.map(\.matchable), candidates: candidates) {
-                try TransactionMatch(transactionID: transactions[match.transactionIndex].id, invoiceID: match.invoiceID,
-                                     type: match.type, confidence: match.confidence).insert(db)
-            }
+            try Self.autoMatch(db, statementID: statement.id, companyID: companyID)
             return statement
+        }
+    }
+
+    /// Faktury, które można ręcznie przypisać do przelewu: wszystkie nieopłacone.
+    static let unpaidStatuses = InvoiceStatus.allCases.filter { $0 != .paid }.map(\.rawValue)
+
+    /// Kandydaci automatycznego dopasowania. Wcześniej tylko „przekazano do opłacenia”, ale kto płaci
+    /// poza aplikacją (bez plików przelewów), ma faktury w statusie „nowa” — matcher nie miał wtedy
+    /// żadnych kandydatów. Faktury sporne są wstrzymane, więc automat ich nie proponuje.
+    static let autoMatchStatuses = [InvoiceStatus.new, .accepted, .sentForPayment].map(\.rawValue)
+
+    /// Proponuje dopasowania transakcjom wyciągu, które jeszcze ich nie mają. Pomija faktury opłacone
+    /// i sporne oraz faktury dopasowane już do innej transakcji. Zwraca liczbę nowych propozycji.
+    @discardableResult
+    static func autoMatch(_ db: Database, statementID: UUID, companyID: UUID) throws -> Int {
+        let matched = Set(try UUID.fetchAll(db, sql: """
+            SELECT m.bankTransactionId FROM transactionMatch m JOIN bankTransaction t ON t.id = m.bankTransactionId
+            WHERE t.bankStatementId = ?
+            """, arguments: [statementID]))
+        let open = try BankTransaction.filter(Column("bankStatementId") == statementID).filter(Column("isDebit") == true)
+            .order(Column("transactionDate"), Column("amount").desc).fetchAll(db)
+            .filter { !matched.contains($0.id) }
+        guard !open.isEmpty else { return 0 }
+        let used = Set(try UUID.fetchAll(db, sql: """
+            SELECT m.invoiceId FROM transactionMatch m JOIN invoice i ON i.id = m.invoiceId WHERE i.companyId = ?
+            """, arguments: [companyID]))
+        let candidates = try Invoice.filter(Column("companyId") == companyID)
+            .filter(autoMatchStatuses.contains(Column("status"))).fetchAll(db)
+            .filter { !used.contains($0.id) }
+        let matches = InvoiceMatcher.assign(open.map(\.matchable), dates: open.map(\.transactionDate), candidates: candidates)
+        for match in matches {
+            try TransactionMatch(transactionID: open[match.transactionIndex].id, invoiceID: match.invoiceID,
+                                 type: match.type, confidence: match.confidence).insert(db)
+        }
+        return matches.count
+    }
+
+    /// „Dopasuj wszystkie”: odrzuca niepotwierdzone propozycje automatu i dopasowuje od nowa do aktualnych
+    /// faktur (np. pobranych z KSeF po imporcie wyciągu). Potwierdzone i ręczne dopasowania zostają.
+    /// Zwraca liczbę nowych propozycji.
+    @discardableResult
+    public func rematch(_ statementID: UUID) throws -> Int {
+        try db.writer.write { db in
+            guard let statement = try BankStatement.filter(Column("companyId") == companyID).filter(key: statementID).fetchOne(db) else { return 0 }
+            guard statement.status != .confirmed else { throw StatementRepositoryError.alreadyConfirmed }
+            try db.execute(sql: """
+                DELETE FROM transactionMatch WHERE isConfirmed = 0 AND matchType != ? AND bankTransactionId IN
+                  (SELECT id FROM bankTransaction WHERE bankStatementId = ?)
+                """, arguments: [MatchType.manual.rawValue, statementID])
+            return try Self.autoMatch(db, statementID: statementID, companyID: companyID)
+        }
+    }
+
+    /// Poziomy pewności potwierdzane zbiorczo: „pewne” i „możliwe” (zgodna kwota i numer faktury).
+    /// „Niepewne” (sama kwota) zostają do ręcznego sprawdzenia.
+    public static let bulkConfirmLevels: [MatchConfidence] = [.high, .medium]
+
+    /// Potwierdza niepotwierdzone automatyczne dopasowania z `bulkConfirmLevels`. Zwraca ich liczbę.
+    @discardableResult
+    public func confirmProposals(_ statementID: UUID, now: Date = Date()) throws -> Int {
+        try db.writer.write { db in
+            let levels = Self.bulkConfirmLevels.map(\.rawValue)
+            try db.execute(sql: """
+                UPDATE transactionMatch SET isConfirmed = 1, confirmedAt = ?
+                WHERE isConfirmed = 0 AND confidence IN (\(databaseQuestionMarks(count: levels.count)))
+                  AND bankTransactionId IN (SELECT id FROM bankTransaction WHERE bankStatementId = ?)
+                """, arguments: StatementArguments([now] + levels + [statementID]))
+            return db.changesCount
         }
     }
 
@@ -203,12 +264,11 @@ public struct StatementRepository: Sendable {
         }
     }
 
-    /// Faktury, które można ręcznie przypisać do transakcji: przekazane do opłacenia lub zaakceptowane;
-    /// najpierw te z identyczną kwotą.
+    /// Faktury, które można ręcznie przypisać do transakcji: wszystkie nieopłacone; najpierw te z identyczną kwotą.
     public func manualCandidates(for transaction: BankTransaction) throws -> [Invoice] {
         try db.reader.read { db in
             let invoices = try Invoice.filter(Column("companyId") == companyID)
-                .filter([InvoiceStatus.sentForPayment.rawValue, InvoiceStatus.accepted.rawValue].contains(Column("status")))
+                .filter(Self.unpaidStatuses.contains(Column("status")))
                 .order(Column("paymentDueDate").ascNullsLast).fetchAll(db)
             return invoices.sorted { a, b in
                 let ae = a.amountGross == transaction.amount, be = b.amountGross == transaction.amount
