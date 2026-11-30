@@ -68,13 +68,54 @@ struct StatementRepositoryTests {
         #expect(rows.flatMap(\.matches).allSatisfy { $0.invoice.ksefReferenceNumber != "D" }, "opłacona nie jest kandydatem")
     }
 
+    @Test("Pewne dopasowania są od razu zaznaczone; „po kwocie” czekają na sprawdzenie")
+    func preselectionAndGroups() throws {
+        let s = try statements.importStatement(fileName: "wyciag.sta", data: Data(Self.mt940.utf8))
+        var rows = try review(s.id).filter(\.transaction.isDebit)
+        func row(_ amount: Decimal) throws -> ReviewedTransaction { try #require(rows.first { $0.transaction.amount == amount }) }
+        #expect(try row(1446).matches.first?.match.isConfirmed == true)
+        #expect(try row(1446).group == .recognized)
+        #expect(try row(50).matches.first?.match.isConfirmed == false)
+        #expect(try row(50).group == .toCheck)
+        #expect(try statements.summaries().first?.toCheckCount == 2)
+
+        // Potwierdzona propozycja „po kwocie” jest rozpoznana, odrzucona — bez faktury.
+        try statements.setConfirmed(try #require(try row(50).matches.first).match.id, true)
+        try statements.removeMatch(try #require(try row(Decimal(string: "999.99")!).matches.first).match.id)
+        // Odznaczone pewne dopasowanie zostaje w rozpoznanych (odznaczone), nie wraca do sprawdzenia.
+        try statements.setConfirmed(try #require(try row(1446).matches.first).match.id, false)
+        rows = try review(s.id).filter(\.transaction.isDebit)
+        #expect(try row(50).group == .recognized)
+        #expect(try row(Decimal(string: "999.99")!).group == .unmatched)
+        #expect(try row(1446).group == .recognized)
+        #expect(try statements.summaries().first?.toCheckCount == 0)
+
+        // „Szukaj ponownie” nie zaznacza z powrotem tego, co użytkownik odznaczył.
+        try statements.rematch(s.id)
+        rows = try review(s.id).filter(\.transaction.isDebit)
+        #expect(try row(1446).matches.first?.match.isConfirmed == false)
+        #expect(try row(Decimal(string: "999.99")!).group == .toCheck, "odrzucona propozycja wraca po ponownym szukaniu")
+    }
+
+    @Test("Ręczne przypisanie zastępuje wcześniejszą propozycję")
+    func manualReplaces() throws {
+        let s = try statements.importStatement(fileName: "wyciag.sta", data: Data(Self.mt940.utf8))
+        let fifty = try #require(try review(s.id).first { $0.transaction.amount == 50 }?.transaction)
+        try statements.assignManually(transactionID: fifty.id, invoiceID: try id("B"))
+        let matches = try #require(try review(s.id).first { $0.transaction.id == fifty.id }).matches
+        #expect(matches.map(\.invoice.ksefReferenceNumber) == ["B"])
+        #expect(matches.first?.match.type == .manual)
+        #expect(matches.first?.match.isConfirmed == true)
+    }
+
     @Test("Zatwierdzenie oznacza jako opłacone tylko potwierdzone dopasowania")
     func confirmFlow() throws {
         let s = try statements.importStatement(fileName: "wyciag.sta", data: Data(Self.mt940.utf8))
-        #expect(throws: StatementRepositoryError.nothingConfirmed) { try statements.confirm(s.id) }
-
         let rows = try review(s.id)
         let high = try #require(rows.first { $0.transaction.amount == 1446 }?.matches.first?.match)
+        #expect(high.isConfirmed, "pewne dopasowanie jest zaznaczone od importu")
+        try statements.setConfirmed(high.id, false)
+        #expect(throws: StatementRepositoryError.nothingConfirmed) { try statements.confirm(s.id) }
         try statements.setConfirmed(high.id, true)
 
         let fifty = try #require(rows.first { $0.transaction.amount == 50 }?.transaction)
@@ -96,7 +137,8 @@ struct StatementRepositoryTests {
         let summary = try #require(try statements.summaries().first)
         #expect(summary.debitCount == 3)
         #expect(summary.matchCount == 3)
-        #expect(summary.confirmedCount == 0)
+        #expect(summary.confirmedCount == 1)
+        #expect(summary.toCheckCount == 2)
         try statements.delete(s.id)
         #expect(try db.reader.read { try BankTransaction.fetchCount($0) } == 0)
         #expect(try invoices.fetch().count == 4)
@@ -156,13 +198,13 @@ struct StatementRepositoryTests {
         let match = try #require(try review(s.id).flatMap(\.matches).first)
         #expect(match.invoice.ksefReferenceNumber == "N1")
         #expect(match.match.confidence == .medium)
+        #expect(match.match.isConfirmed, "możliwe dopasowanie jest zaznaczone od razu")
 
-        try statements.setConfirmed(match.match.id, true)
         #expect(try statements.rematch(s.id) == 0)
         #expect(try review(s.id).flatMap(\.matches).map(\.match.isConfirmed) == [true])
     }
 
-    @Test("Potwierdzenie pewnych i możliwych dopasowań jednym ruchem; niepewne zostają")
+    @Test("Zaznacz wszystkie: odznaczone pewne i możliwe dopasowania jednym ruchem; niepewne zostają")
     func confirmProposals() throws {
         let s = try statements.importStatement(fileName: "w.sta", data: Data(Self.mt940Payments.utf8))
         try invoices.upsertFromKSeF([
@@ -172,6 +214,8 @@ struct StatementRepositoryTests {
                     sellerNIP: "9131616120", amountGross: 1500, issueDate: LocalDate(year: 2026, month: 10, day: 3)!, status: .new),
         ])
         try statements.rematch(s.id)
+        let medium = try #require(try review(s.id).flatMap(\.matches).first { $0.invoice.ksefReferenceNumber == "N1" })
+        try statements.setConfirmed(medium.match.id, false)
         #expect(try statements.confirmProposals(s.id) == 1)
         let matches = try review(s.id).flatMap(\.matches)
         #expect(matches.filter(\.match.isConfirmed).map(\.invoice.ksefReferenceNumber) == ["N1"])

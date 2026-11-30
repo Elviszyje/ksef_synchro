@@ -67,8 +67,8 @@ extension Error {
             }
         case let e as StatementRepositoryError:
             switch e {
-            case .alreadyConfirmed: return String(localized: "Wyciąg jest już zatwierdzony.")
-            case .nothingConfirmed: return String(localized: "Potwierdź co najmniej jedno dopasowanie przed zatwierdzeniem wyciągu.")
+            case .alreadyConfirmed: return String(localized: "Wyciąg jest już rozliczony.")
+            case .nothingConfirmed: return String(localized: "Zaznacz płatność albo przypisz fakturę, aby rozliczyć wyciąg.")
             }
         case is InvoiceStatusError:
             return String(localized: "Ta zmiana statusu jest niedozwolona.")

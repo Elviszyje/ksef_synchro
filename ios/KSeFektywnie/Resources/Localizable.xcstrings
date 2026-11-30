@@ -783,6 +783,28 @@
         }
       }
     },
+    "Bez faktury (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No invoice (%lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin factura (%lld)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без рахунку (%lld)"
+          }
+        }
+      }
+    },
     "Bez konta i bez serwera": {
       "localizations": {
         "en": {
@@ -1729,6 +1751,50 @@
         }
       }
     },
+    "Do rozliczenia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To settle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por conciliar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "До розрахунку"
+          }
+        }
+      }
+    },
+    "Do sprawdzenia (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To check (%lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por revisar (%lld)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірити (%lld)"
+          }
+        }
+      }
+    },
     "Do zapłaty": {
       "localizations": {
         "en": {
@@ -2155,28 +2221,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Типовий"
-          }
-        }
-      }
-    },
-    "Dopasuj wszystkie": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Match all"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Emparejar todo"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Зіставити все"
           }
         }
       }
@@ -2664,6 +2708,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вхідні рахунки-фактури з KSeF, файли переказів і звірка виписок — усе на вашому телефоні, без створення облікового запису."
+          }
+        }
+      }
+    },
+    "Faktury oznaczone jako opłacone: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoices marked as paid: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facturas marcadas como pagadas: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рахунки-фактури, позначені як оплачені: %lld"
           }
         }
       }
@@ -4776,6 +4842,28 @@
         }
       }
     },
+    "Najpierw sprawdź płatności, w których zgadza się tylko kwota. Potem oznacz faktury jako opłacone przyciskiem na dole.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First check the payments where only the amount matches. Then mark the invoices as paid with the button at the bottom."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero revisa los pagos en los que solo coincide el importe. Después marca las facturas como pagadas con el botón de abajo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спершу перевірте платежі, у яких збігається лише сума. Потім позначте рахунки-фактури як оплачені кнопкою внизу."
+          }
+        }
+      }
+    },
     "Najwięksi dostawcy": {
       "localizations": {
         "en": {
@@ -5967,50 +6055,6 @@
     "OK": {
       "shouldTranslate": false
     },
-    "Obciążenia": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Debits"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cargos"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Списання"
-          }
-        }
-      }
-    },
-    "Obciążeń: %lld · dopasowanych: %lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Debits: %lld · matched: %lld"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cargos: %lld · conciliados: %lld"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Списань: %lld · зіставлено: %lld"
-          }
-        }
-      }
-    },
     "Oczekuje na wysyłkę": {
       "localizations": {
         "en": {
@@ -6297,6 +6341,72 @@
         }
       }
     },
+    "Opłacone faktury": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid invoices"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facturas pagadas"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оплачені рахунки-фактури"
+          }
+        }
+      }
+    },
+    "Opłacone faktury: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoices paid: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facturas pagadas: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оплачені рахунки-фактури: %lld"
+          }
+        }
+      }
+    },
+    "Opłaty bankowe, podatki i inne płatności bez faktury — nic nie musisz z nimi robić. Zapłatę za fakturę przypisz ręcznie.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank fees, taxes and other payments without an invoice — you don't need to do anything with them. If a payment is for an invoice, assign it manually."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comisiones bancarias, impuestos y otros pagos sin factura: no tienes que hacer nada con ellos. Si un pago corresponde a una factura, asígnala manualmente."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Банківські комісії, податки та інші платежі без рахунку-фактури — з ними нічого не потрібно робити. Оплату рахунку-фактури призначте вручну."
+          }
+        }
+      }
+    },
     "Ostatni zapis": {
       "localizations": {
         "en": {
@@ -6425,6 +6535,128 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкрийте Налаштування → Підключення до KSeF. Виберіть виробниче середовище, перевірте NIP, вставте токен, натисніть «Зберегти токен», а потім «Перевірити з'єднання». Токен зберігається лише у в'язці ключів цього iPhone."
+          }
+        }
+      }
+    },
+    "Oznacz jako opłacone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as paid"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar como pagadas"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позначити як оплачені"
+          }
+        }
+      }
+    },
+    "Oznacz jako opłacone · %lld faktur": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mark as paid · %lld invoice"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Mark as paid · %lld invoices"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Marcar como pagada · %lld factura"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Marcar como pagadas · %lld facturas"
+                }
+              }
+            }
+          }
+        },
+        "pl": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Oznacz jako opłacone · %lld faktury"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Oznacz jako opłacone · %lld faktur"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Oznacz jako opłaconą · %lld faktura"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Oznacz jako opłacone · %lld faktury"
+                }
+              }
+            }
+          }
+        },
+        "uk": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Позначити як оплачені · %lld рахунки-фактури"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Позначити як оплачені · %lld рахунків-фактур"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Позначити як оплачений · %lld рахунок-фактура"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Позначити як оплачені · %lld рахунку-фактури"
+                }
+              }
+            }
           }
         }
       }
@@ -7434,50 +7666,6 @@
         }
       }
     },
-    "Potwierdź co najmniej jedno dopasowanie przed zatwierdzeniem wyciągu.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confirm at least one match before confirming the statement."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confirma al menos una conciliación antes de confirmar el extracto."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Підтвердьте щонайменше одне зіставлення перед затвердженням виписки."
-          }
-        }
-      }
-    },
-    "Potwierdź pewne i możliwe (%lld)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confirm certain and possible (%lld)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confirmar seguras y posibles (%lld)"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Підтвердити певні та можливі (%lld)"
-          }
-        }
-      }
-    },
     "Potwierdź włączenie blokady": {
       "localizations": {
         "en": {
@@ -7518,6 +7706,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сповіщення про нові рахунки-фактури"
+          }
+        }
+      }
+    },
+    "Pozostałe płatności (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other payments (%lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otros pagos (%lld)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інші платежі (%lld)"
           }
         }
       }
@@ -7786,28 +7996,6 @@
         }
       }
     },
-    "Propozycje: %lld z %lld obciążeń": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suggestions: %lld of %lld debits"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Propuestas: %lld de %lld cargos"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пропозиції: %lld із %lld списань"
-          }
-        }
-      }
-    },
     "Przeciągnij w dół, aby zsynchronizować z KSeF.": {
       "localizations": {
         "en": {
@@ -7826,6 +8014,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Потягніть донизу, щоб синхронізувати з KSeF."
+          }
+        }
+      }
+    },
+    "Przejrzyj listę i oznacz faktury jako opłacone przyciskiem na dole.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review the list and mark the invoices as paid with the button at the bottom."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa la lista y marca las facturas como pagadas con el botón de abajo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перегляньте список і позначте рахунки-фактури як оплачені кнопкою внизу."
           }
         }
       }
@@ -8248,6 +8458,28 @@
         }
       }
     },
+    "Płatności do sprawdzenia (%lld) zostaną pominięte. Wyciąg zostanie zamknięty i tej operacji nie można cofnąć.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payments left to check (%lld) will be skipped. The statement will be closed and this cannot be undone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los pagos por revisar (%lld) se omitirán. El extracto se cerrará y esta operación no se puede deshacer."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Платежі до перевірки (%lld) буде пропущено. Виписку буде закрито, і цю дію не можна скасувати."
+          }
+        }
+      }
+    },
     "Płatność": {
       "localizations": {
         "en": {
@@ -8600,6 +8832,94 @@
         }
       }
     },
+    "Rozliczony": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settled"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conciliado"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розраховано"
+          }
+        }
+      }
+    },
+    "Rozpoznane (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognized (%lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconocidos (%lld)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розпізнано (%lld)"
+          }
+        }
+      }
+    },
+    "Rozpoznane: %lld · do sprawdzenia: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognized: %lld · to check: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconocidos: %lld · por revisar: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розпізнано: %lld · перевірити: %lld"
+          }
+        }
+      }
+    },
+    "Rozpoznano %lld z %lld płatności": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognized %lld of %lld payments"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconocidos %lld de %lld pagos"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розпізнано %lld із %lld платежів"
+          }
+        }
+      }
+    },
     "Skopiuj token od razu": {
       "localizations": {
         "en": {
@@ -8684,28 +9004,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перевірте рахунок-фактуру та затвердьте його до оплати."
-          }
-        }
-      }
-    },
-    "Sprawdź propozycje i włącz te, które są właściwe. Dopasowanie „niepewne” oznacza zgodność samej kwoty.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Review the suggestions and turn on the correct ones. An “uncertain” match means only the amount matches."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Revisa las propuestas y activa las correctas. Una conciliación «incierta» significa que solo coincide el importe."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перевірте пропозиції та увімкніть правильні. Зіставлення «непевне» означає збіг лише суми."
           }
         }
       }
@@ -9348,6 +9646,28 @@
         }
       }
     },
+    "Szukaj ponownie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar de nuevo"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шукати знову"
+          }
+        }
+      }
+    },
     "Szukaj w katalogu": {
       "localizations": {
         "en": {
@@ -9502,6 +9822,28 @@
         }
       }
     },
+    "Ten wyciąg nie zawiera płatności wychodzących, więc nie ma czego rozliczać.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This statement has no outgoing payments, so there is nothing to settle."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este extracto no contiene pagos salientes, así que no hay nada que conciliar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця виписка не містить вихідних платежів, тож розраховувати нічого."
+          }
+        }
+      }
+    },
     "Termin płatności": {
       "localizations": {
         "en": {
@@ -9630,6 +9972,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Це мінімум, зумовлений лімітом KSeF. Наступні частини застосунок завантажує під час кожної синхронізації: після відкриття застосунку, після потягування списку донизу та у фоні, коли це дозволяє iOS."
+          }
+        }
+      }
+    },
+    "To nie ta faktura": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not this invoice"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es esta factura"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це не той рахунок"
           }
         }
       }
@@ -10850,6 +11214,28 @@
         }
       }
     },
+    "Więcej": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Більше"
+          }
+        }
+      }
+    },
     "Wklej token KSeF": {
       "localizations": {
         "en": {
@@ -11136,46 +11522,68 @@
         }
       }
     },
-    "Wyciąg jest już zatwierdzony.": {
+    "Wyciąg jest już rozliczony.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The statement is already confirmed."
+            "value": "The statement is already settled."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El extracto ya está confirmado."
+            "value": "El extracto ya está conciliado."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Виписку вже затверджено."
+            "value": "Виписку вже розраховано."
           }
         }
       }
     },
-    "Wyciąg zatwierdzony — dopasowane faktury są opłacone.": {
+    "Wyciąg rozliczony": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Statement confirmed — matched invoices are paid."
+            "value": "Statement settled"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Extracto confirmado: las facturas conciliadas están pagadas."
+            "value": "Extracto conciliado"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Виписку затверджено — зіставлені рахунки-фактури оплачено."
+            "value": "Виписку розраховано"
+          }
+        }
+      }
+    },
+    "Wyciąg zostanie zamknięty. Tej operacji nie można cofnąć.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The statement will be closed. This cannot be undone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El extracto se cerrará. Esta operación no se puede deshacer."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виписку буде закрито. Цю дію не можна скасувати."
           }
         }
       }
@@ -12129,28 +12537,6 @@
         }
       }
     },
-    "Zatwierdzony": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confirmed"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confirmado"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Затверджено"
-          }
-        }
-      }
-    },
     "Zatwierdź": {
       "localizations": {
         "en": {
@@ -12217,46 +12603,68 @@
         }
       }
     },
-    "Zatwierdź wyciąg": {
+    "Zaznacz": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirm statement"
+            "value": "Select"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirmar extracto"
+            "value": "Seleccionar"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Затвердити виписку"
+            "value": "Вибрати"
           }
         }
       }
     },
-    "Zatwierdź wyciąg · %lld": {
+    "Zaznacz płatności, które chcesz rozliczyć.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirm statement · %lld"
+            "value": "Select the payments you want to settle."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirmar extracto · %lld"
+            "value": "Selecciona los pagos que quieres conciliar."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Затвердити виписку · %lld"
+            "value": "Позначте платежі, які хочете розрахувати."
+          }
+        }
+      }
+    },
+    "Zaznacz płatność albo przypisz fakturę, aby rozliczyć wyciąg.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a payment or assign an invoice to settle the statement."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona un pago o asigna una factura para conciliar el extracto."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позначте платіж або призначте рахунок-фактуру, щоб розрахувати виписку."
           }
         }
       }
@@ -12283,6 +12691,28 @@
         }
       }
     },
+    "Zaznaczone faktury zostaną oznaczone jako opłacone. Odznacz te, które się nie zgadzają.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected invoices will be marked as paid. Deselect the ones that are wrong."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las facturas seleccionadas se marcarán como pagadas. Desmarca las que no correspondan."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позначені рахунки-фактури буде позначено як оплачені. Зніміть позначку з тих, що не збігаються."
+          }
+        }
+      }
+    },
     "Zestawienie faktur kosztowych": {
       "localizations": {
         "en": {
@@ -12301,6 +12731,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Звіт про вхідні рахунки"
+          }
+        }
+      }
+    },
+    "Zgadza się tylko kwota. Potwierdź, jeśli to zapłata za tę fakturę.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the amount matches. Confirm if this is the payment for this invoice."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo coincide el importe. Confirma si es el pago de esta factura."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збігається лише сума. Підтвердьте, якщо це оплата цього рахунку-фактури."
           }
         }
       }
@@ -12389,6 +12841,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Змінені файли"
+          }
+        }
+      }
+    },
+    "Zmień fakturę": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change invoice"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar factura"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінити рахунок-фактуру"
           }
         }
       }
@@ -12525,6 +12999,28 @@
         }
       }
     },
+    "Zostało do sprawdzenia: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left to check: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedan por revisar: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Залишилося перевірити: %lld"
+          }
+        }
+      }
+    },
     "Zresetować paczkę?": {
       "localizations": {
         "en": {
@@ -12569,6 +13065,28 @@
         }
       }
     },
+    "bez faktury": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no invoice"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sin factura"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "без рахунку"
+          }
+        }
+      }
+    },
     "co najmniej %lld godz.": {
       "localizations": {
         "en": {
@@ -12587,6 +13105,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "щонайменше %lld год"
+          }
+        }
+      }
+    },
+    "do sprawdzenia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to check"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "por revisar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "перевірити"
           }
         }
       }
@@ -12776,28 +13316,6 @@
         }
       }
     },
-    "niepewne": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "uncertain"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "incierta"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "непевне"
-          }
-        }
-      }
-    },
     "np. art. 113 ust. 1 ustawy o VAT": {
       "localizations": {
         "en": {
@@ -12864,24 +13382,24 @@
         }
       }
     },
-    "pewne: %lld · niepewne: %lld · bez faktury: %lld": {
+    "rozpoznane": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "certain: %lld · uncertain: %lld · no invoice: %lld"
+            "value": "recognized"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "seguras: %lld · dudosas: %lld · sin factura: %lld"
+            "value": "reconocidos"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "певні: %lld · непевні: %lld · без рахунку: %lld"
+            "value": "розпізнано"
           }
         }
       }
@@ -12948,6 +13466,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "термін сьогодні"
+          }
+        }
+      }
+    },
+    "tylko kwota": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "amount only"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solo importe"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "лише сума"
           }
         }
       }
@@ -13253,24 +13793,24 @@
         }
       }
     },
-    "„Dopasuj wszystkie” szuka faktur od nowa, także tych pobranych z KSeF po imporcie wyciągu. Potwierdzone i ręczne dopasowania zostają. Dopasowania „niepewne” (sama kwota) sprawdź i potwierdź pojedynczo.": {
+    "Żadna płatność nie pasuje do nieopłaconej faktury. Przypisz faktury ręcznie albo pobierz je z KSeF i wybierz „Szukaj ponownie”.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Match all” searches for invoices again, including those downloaded from KSeF after the statement was imported. Confirmed and manual matches are kept. Check and confirm “uncertain” matches (amount only) one by one."
+            "value": "No payment matches an unpaid invoice. Assign invoices manually, or download them from KSeF and choose “Search again”."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Emparejar todo» vuelve a buscar facturas, también las descargadas de KSeF después de importar el extracto. Las coincidencias confirmadas y manuales se mantienen. Revisa y confirma una a una las coincidencias «inciertas» (solo importe)."
+            "value": "Ningún pago coincide con una factura pendiente. Asigna las facturas manualmente o descárgalas de KSeF y elige «Buscar de nuevo»."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Зіставити все» шукає рахунки-фактури заново, зокрема завантажені з KSeF після імпорту виписки. Підтверджені й ручні зіставлення залишаються. «Непевні» зіставлення (лише сума) перевірте й підтвердьте окремо."
+            "value": "Жоден платіж не відповідає неоплаченому рахунку-фактурі. Призначте рахунки-фактури вручну або завантажте їх із KSeF і виберіть «Шукати знову»."
           }
         }
       }

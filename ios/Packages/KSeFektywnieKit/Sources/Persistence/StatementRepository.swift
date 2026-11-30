@@ -78,8 +78,8 @@ public enum StatementRepositoryError: Error, Equatable, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .alreadyConfirmed: "Wyciąg jest już zatwierdzony."
-        case .nothingConfirmed: "Potwierdź co najmniej jedno dopasowanie przed zatwierdzeniem wyciągu."
+        case .alreadyConfirmed: "Wyciąg jest już rozliczony."
+        case .nothingConfirmed: "Zaznacz płatność albo przypisz fakturę, aby rozliczyć wyciąg."
         }
     }
 }
@@ -90,7 +90,19 @@ public struct StatementSummary: Identifiable, Hashable, Sendable {
     public var debitCount: Int
     public var matchCount: Int
     public var confirmedCount: Int
+    /// Obciążenia z samą niepotwierdzoną propozycją „po kwocie” — czekają na decyzję użytkownika.
+    public var toCheckCount: Int
     public var id: UUID { statement.id }
+}
+
+/// Grupa, do której trafia obciążenie na ekranie przeglądu wyciągu.
+public enum ReviewGroup: Sendable {
+    /// Faktura rozpoznana (pewnie, po numerze albo ręcznie) lub potwierdzona przez użytkownika.
+    case recognized
+    /// Tylko propozycja „po kwocie” — użytkownik musi ją potwierdzić albo odrzucić.
+    case toCheck
+    /// Brak faktury.
+    case unmatched
 }
 
 /// Transakcja z propozycjami dopasowań i danymi faktur do ekranu przeglądu.
@@ -104,6 +116,15 @@ public struct ReviewedTransaction: Identifiable, Hashable, Sendable {
     }
 
     public func hash(into hasher: inout Hasher) { hasher.combine(transaction) }
+
+    /// Ta sama reguła co `toCheckCount` w podsumowaniu wyciągu.
+    public var group: ReviewGroup {
+        if matches.isEmpty { return .unmatched }
+        let recognized = matches.contains {
+            $0.match.isConfirmed || $0.match.type == .manual || StatementRepository.bulkConfirmLevels.contains($0.match.confidence)
+        }
+        return recognized ? .recognized : .toCheck
+    }
 }
 
 /// Wyciągi bankowe — port `apps/bank_statements/views.py` (upload, review, toggle, confirm, delete).
@@ -136,7 +157,7 @@ public struct StatementRepository: Sendable {
                                           reference: String(tx.reference.prefix(35)))
                 try row.insert(db)
             }
-            try Self.autoMatch(db, statementID: statement.id, companyID: companyID)
+            try Self.autoMatch(db, statementID: statement.id, companyID: companyID, now: now)
             return statement
         }
     }
@@ -151,8 +172,10 @@ public struct StatementRepository: Sendable {
 
     /// Proponuje dopasowania transakcjom wyciągu, które jeszcze ich nie mają. Pomija faktury opłacone
     /// i sporne oraz faktury dopasowane już do innej transakcji. Zwraca liczbę nowych propozycji.
+    /// Propozycje pewne i możliwe (`bulkConfirmLevels`) są od razu zaznaczone do rozliczenia —
+    /// użytkownik odznacza wyjątki, zamiast potwierdzać każdą z osobna. „Niepewne” czekają na decyzję.
     @discardableResult
-    static func autoMatch(_ db: Database, statementID: UUID, companyID: UUID) throws -> Int {
+    static func autoMatch(_ db: Database, statementID: UUID, companyID: UUID, now: Date = Date()) throws -> Int {
         let matched = Set(try UUID.fetchAll(db, sql: """
             SELECT m.bankTransactionId FROM transactionMatch m JOIN bankTransaction t ON t.id = m.bankTransactionId
             WHERE t.bankStatementId = ?
@@ -169,33 +192,37 @@ public struct StatementRepository: Sendable {
             .filter { !used.contains($0.id) }
         let matches = InvoiceMatcher.assign(open.map(\.matchable), dates: open.map(\.transactionDate), candidates: candidates)
         for match in matches {
+            let preselected = bulkConfirmLevels.contains(match.confidence)
             try TransactionMatch(transactionID: open[match.transactionIndex].id, invoiceID: match.invoiceID,
-                                 type: match.type, confidence: match.confidence).insert(db)
+                                 type: match.type, confidence: match.confidence,
+                                 isConfirmed: preselected, confirmedAt: preselected ? now : nil).insert(db)
         }
         return matches.count
     }
 
-    /// „Dopasuj wszystkie”: odrzuca niepotwierdzone propozycje automatu i dopasowuje od nowa do aktualnych
-    /// faktur (np. pobranych z KSeF po imporcie wyciągu). Potwierdzone i ręczne dopasowania zostają.
+    /// „Szukaj ponownie”: odrzuca niepotwierdzone propozycje „po kwocie” i dopasowuje od nowa do aktualnych
+    /// faktur (np. pobranych z KSeF po imporcie wyciągu). Potwierdzone i ręczne dopasowania zostają,
+    /// podobnie jak pewne i możliwe, które użytkownik odznaczył — inaczej wróciłyby jako zaznaczone.
     /// Zwraca liczbę nowych propozycji.
     @discardableResult
-    public func rematch(_ statementID: UUID) throws -> Int {
+    public func rematch(_ statementID: UUID, now: Date = Date()) throws -> Int {
         try db.writer.write { db in
             guard let statement = try BankStatement.filter(Column("companyId") == companyID).filter(key: statementID).fetchOne(db) else { return 0 }
             guard statement.status != .confirmed else { throw StatementRepositoryError.alreadyConfirmed }
             try db.execute(sql: """
-                DELETE FROM transactionMatch WHERE isConfirmed = 0 AND matchType != ? AND bankTransactionId IN
+                DELETE FROM transactionMatch WHERE isConfirmed = 0 AND matchType != ? AND confidence = ? AND bankTransactionId IN
                   (SELECT id FROM bankTransaction WHERE bankStatementId = ?)
-                """, arguments: [MatchType.manual.rawValue, statementID])
-            return try Self.autoMatch(db, statementID: statementID, companyID: companyID)
+                """, arguments: [MatchType.manual.rawValue, MatchConfidence.low.rawValue, statementID])
+            return try Self.autoMatch(db, statementID: statementID, companyID: companyID, now: now)
         }
     }
 
-    /// Poziomy pewności potwierdzane zbiorczo: „pewne” i „możliwe” (zgodna kwota i numer faktury).
+    /// Poziomy pewności zaznaczane bez pytania: „pewne” i „możliwe” (zgodna kwota i numer faktury).
     /// „Niepewne” (sama kwota) zostają do ręcznego sprawdzenia.
     public static let bulkConfirmLevels: [MatchConfidence] = [.high, .medium]
 
-    /// Potwierdza niepotwierdzone automatyczne dopasowania z `bulkConfirmLevels`. Zwraca ich liczbę.
+    /// „Zaznacz wszystkie”: zaznacza odznaczone dopasowania z `bulkConfirmLevels` (np. z wyciągów
+    /// zaimportowanych, zanim automat zaczął je zaznaczać sam). Zwraca ich liczbę.
     @discardableResult
     public func confirmProposals(_ statementID: UUID, now: Date = Date()) throws -> Int {
         try db.writer.write { db in
@@ -220,15 +247,20 @@ public struct StatementRepository: Sendable {
     }
 
     static func fetchSummaries(_ db: Database, companyID: UUID) throws -> [StatementSummary] {
-        try BankStatement.filter(Column("companyId") == companyID).order(Column("uploadedAt").desc).fetchAll(db).map { s in
+        let levels = bulkConfirmLevels.map(\.rawValue)
+        return try BankStatement.filter(Column("companyId") == companyID).order(Column("uploadedAt").desc).fetchAll(db).map { s in
             let counts = try Row.fetchOne(db, sql: """
                 SELECT
                   (SELECT COUNT(*) FROM bankTransaction WHERE bankStatementId = ? AND isDebit = 1) AS debits,
                   (SELECT COUNT(*) FROM transactionMatch m JOIN bankTransaction t ON t.id = m.bankTransactionId WHERE t.bankStatementId = ?) AS matches,
-                  (SELECT COUNT(*) FROM transactionMatch m JOIN bankTransaction t ON t.id = m.bankTransactionId WHERE t.bankStatementId = ? AND m.isConfirmed = 1) AS confirmed
-                """, arguments: [s.id, s.id, s.id])!
+                  (SELECT COUNT(*) FROM transactionMatch m JOIN bankTransaction t ON t.id = m.bankTransactionId WHERE t.bankStatementId = ? AND m.isConfirmed = 1) AS confirmed,
+                  (SELECT COUNT(*) FROM bankTransaction t WHERE t.bankStatementId = ? AND t.isDebit = 1
+                     AND EXISTS (SELECT 1 FROM transactionMatch m WHERE m.bankTransactionId = t.id)
+                     AND NOT EXISTS (SELECT 1 FROM transactionMatch m WHERE m.bankTransactionId = t.id
+                       AND (m.isConfirmed = 1 OR m.matchType = ? OR m.confidence IN (\(databaseQuestionMarks(count: levels.count)))))) AS toCheck
+                """, arguments: StatementArguments([s.id, s.id, s.id, s.id]) + StatementArguments([MatchType.manual.rawValue] + levels))!
             return StatementSummary(statement: s, debitCount: counts["debits"], matchCount: counts["matches"],
-                                    confirmedCount: counts["confirmed"])
+                                    confirmedCount: counts["confirmed"], toCheckCount: counts["toCheck"])
         }
     }
 
@@ -277,9 +309,12 @@ public struct StatementRepository: Sendable {
         }
     }
 
-    /// Ręczne przypisanie faktury — od razu potwierdzone.
+    /// Ręczne przypisanie faktury — od razu potwierdzone. Zastępuje inne dopasowania tej transakcji
+    /// (zmiana faktury w przelewie rozpoznanym błędnie).
     public func assignManually(transactionID: UUID, invoiceID: UUID, now: Date = Date()) throws {
         try db.writer.write { db in
+            try TransactionMatch.filter(Column("bankTransactionId") == transactionID)
+                .filter(Column("invoiceId") != invoiceID).deleteAll(db)
             if var existing = try TransactionMatch.filter(Column("bankTransactionId") == transactionID)
                 .filter(Column("invoiceId") == invoiceID).fetchOne(db) {
                 existing.isConfirmed = true

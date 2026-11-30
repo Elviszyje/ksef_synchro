@@ -4,7 +4,7 @@ import GRDB
 import Domain
 import Persistence
 
-/// Wyciągi: import pliku z banku → przegląd dopasowań → zatwierdzenie (faktury „opłacone”).
+/// Wyciągi: import pliku z banku → przegląd rozpoznanych płatności → oznaczenie faktur jako opłaconych.
 struct StatementsView: View {
     @Environment(AppModel.self) private var model
     @State private var summaries: [StatementSummary] = []
@@ -97,30 +97,41 @@ struct StatementsView: View {
 struct StatementRow: View {
     let summary: StatementSummary
 
+    private var isSettled: Bool { summary.statement.status == .confirmed }
+
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(summary.statement.fileName).lineLimit(1)
-                Text("Obciążeń: \(summary.debitCount) · dopasowanych: \(summary.matchCount)")
-                    .font(.appCaption).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(summary.statement.fileName).lineLimit(1)
+            Group {
+                if isSettled {
+                    Text("Opłacone faktury: \(summary.confirmedCount)")
+                } else {
+                    Text("Rozpoznane: \(max(summary.matchCount - summary.toCheckCount, 0)) · do sprawdzenia: \(summary.toCheckCount)")
+                }
+            }
+            .font(.appCaption).foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                AppPill(text: Text(isSettled ? "Rozliczony" : "Do rozliczenia"), tone: isSettled ? .success : .warning)
                 if let date = summary.statement.statementDate {
                     Text(date.formatted).font(.appCaption2).foregroundStyle(.secondary)
                 }
             }
-            Spacer()
-            if summary.statement.status == .confirmed {
-                Label("Zatwierdzony", systemImage: "checkmark.seal.fill").labelStyle(.iconOnly).foregroundStyle(Color.appSuccess)
-            }
+            .padding(.top, 2)
         }
     }
 }
 
+/// Przegląd wyciągu. Obciążenia są rozdzielone na trzy grupy — „Do sprawdzenia”, „Rozpoznane”
+/// i „Bez faktury” — a każda mówi w nagłówku, co z nią zrobić. Rozpoznane płatności są zaznaczone
+/// od razu, więc w typowym przypadku zostaje jeden przycisk na dole: „Oznacz jako opłacone”.
 struct StatementReviewView: View {
     let statementID: UUID
     @Environment(AppModel.self) private var model
     @State private var statement: BankStatement?
     @State private var rows: [ReviewedTransaction] = []
+    @State private var loaded = false
     @State private var showCredits = false
+    @State private var showOther = false
     @State private var assigning: BankTransaction?
     @State private var confirmAll = false
     @State private var message: String?
@@ -130,14 +141,14 @@ struct StatementReviewView: View {
 
     private var debits: [ReviewedTransaction] { rows.filter(\.transaction.isDebit) }
     private var credits: [ReviewedTransaction] { rows.filter { !$0.transaction.isDebit } }
-    private var confirmedCount: Int { rows.flatMap(\.matches).filter(\.match.isConfirmed).count }
-    private var isConfirmed: Bool { statement?.status == .confirmed }
-    /// Niepotwierdzone propozycje automatu, które da się potwierdzić zbiorczo.
-    private var bulkConfirmable: Int {
-        rows.flatMap(\.matches).filter {
-            !$0.match.isConfirmed && $0.match.type != .manual && StatementRepository.bulkConfirmLevels.contains($0.match.confidence)
-        }.count
-    }
+    private var toCheck: [ReviewedTransaction] { debits.filter { $0.group == .toCheck } }
+    private var recognized: [ReviewedTransaction] { debits.filter { $0.group == .recognized } }
+    private var unmatched: [ReviewedTransaction] { debits.filter { $0.group == .unmatched } }
+    /// Faktury, które przycisk na dole oznaczy jako opłacone.
+    private var selectedCount: Int { rows.flatMap(\.matches).filter(\.match.isConfirmed).count }
+    /// Rozpoznane, ale odznaczone — do zaznaczenia jednym ruchem.
+    private var unselectedCount: Int { recognized.flatMap(\.matches).filter { !$0.match.isConfirmed }.count }
+    private var isSettled: Bool { statement?.status == .confirmed }
 
     /// Rachunek z wyciągu (26 cyfr), którego firma nie ma na liście swoich rachunków.
     private var suggestedAccount: String? {
@@ -151,113 +162,25 @@ struct StatementReviewView: View {
 
     var body: some View {
         List {
-            if isConfirmed {
-                Section { Label("Wyciąg zatwierdzony — dopasowane faktury są opłacone.", systemImage: "checkmark.seal.fill").foregroundStyle(Color.appSuccess) }
-            } else {
-                Section {
-                    MatchSummaryCard(debits: debits)
-                } footer: {
-                    Text("Sprawdź propozycje i włącz te, które są właściwe. Dopasowanie „niepewne” oznacza zgodność samej kwoty.")
-                }
-            }
-            if let message { Section { Text(message).foregroundStyle(Color.appDanger) } }
+            if loaded && statement != nil {
+                if isSettled { settledSections } else { pendingSections }
 
-            if let account = suggestedAccount {
-                Section {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("Dodać ten rachunek do swoich rachunków?", systemImage: "building.columns")
-                            .font(.appHeadline)
-                        Text(account.groupedNRB).font(.appCaption.monospaced()).foregroundStyle(.secondary)
-                        Text("Wyciąg dotyczy tego rachunku. Po dodaniu możesz generować dla niego pliki przelewów.")
-                            .font(.appFootnote).foregroundStyle(.secondary)
-                        HStack {
-                            Button("Dodaj rachunek") {
-                                do { try model.addBankAccount(account, label: "") } catch { message = error.userMessage }
-                            }
-                            .buttonStyle(.appPrimaryCompact)
-                            Button("Nie teraz") {
-                                declinedAccounts = (declinedAccounts.split(separator: ",").map(String.init) + [account]).joined(separator: ",")
-                            }
-                            .buttonStyle(.borderless)
+                if !credits.isEmpty {
+                    Section {
+                        DisclosureGroup("Wpływy (\(credits.count))", isExpanded: $showCredits) {
+                            ForEach(credits) { row in TransactionHeader(transaction: row.transaction) }
                         }
-                        .padding(.top, 2)
-                    }
-                    .padding(.vertical, 4)
-                }
-            }
-
-            if !isConfirmed && statement != nil {
-                Section {
-                    Button {
-                        do {
-                            let count = try model.statements?.rematch(statementID) ?? 0
-                            info = count == 0 ? String(localized: "Brak nowych dopasowań.")
-                                : String(localized: "Nowe propozycje dopasowań: \(count).")
-                            message = nil
-                        } catch {
-                            message = error.userMessage
-                        }
-                    } label: {
-                        Label("Dopasuj wszystkie", systemImage: "wand.and.stars")
-                    }
-                    .accessibilityIdentifier("rematch-statement")
-                    if bulkConfirmable > 0 {
-                        Button {
-                            _ = try? model.statements?.confirmProposals(statementID)
-                        } label: {
-                            Label("Potwierdź pewne i możliwe (\(bulkConfirmable))", systemImage: "checkmark.circle")
-                        }
-                        .accessibilityIdentifier("confirm-proposals")
-                    }
-                    if let info { Text(info).font(.appFootnote).foregroundStyle(.secondary) }
-                } footer: {
-                    Text("„Dopasuj wszystkie” szuka faktur od nowa, także tych pobranych z KSeF po imporcie wyciągu. Potwierdzone i ręczne dopasowania zostają. Dopasowania „niepewne” (sama kwota) sprawdź i potwierdź pojedynczo.")
-                }
-            }
-
-            Section("Obciążenia") {
-                ForEach(debits) { row in
-                    TransactionReviewRow(row: row, locked: isConfirmed,
-                                         onToggle: { id, on in try? model.statements?.setConfirmed(id, on) },
-                                         onAssign: { assigning = row.transaction },
-                                         onRemove: { try? model.statements?.removeMatch($0) })
-                }
-            }
-
-            if !credits.isEmpty {
-                Section {
-                    DisclosureGroup("Wpływy (\(credits.count))", isExpanded: $showCredits) {
-                        ForEach(credits) { row in TransactionHeader(transaction: row.transaction) }
                     }
                 }
+                if let account = suggestedAccount { accountSuggestion(account) }
             }
         }
+        .animation(.snappy, value: rows)
         .appScreenBackground()
         .navigationTitle(statement?.fileName ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            if !isConfirmed && statement != nil {
-                Button { confirmAll = true } label: {
-                    Text("Zatwierdź wyciąg · \(confirmedCount)")
-                }
-                .buttonStyle(.appPrimary)
-                .disabled(confirmedCount == 0)
-                .padding(.horizontal, 16)
-                .padding(.top, 10)
-                .padding(.bottom, 8)
-                .background(.bar)
-                .accessibilityIdentifier("confirm-statement")
-            }
-        }
-        .confirmationDialog("Oznaczyć \(confirmedCount) faktur jako opłacone?", isPresented: $confirmAll, titleVisibility: .visible) {
-            Button("Zatwierdź wyciąg") {
-                do {
-                    try model.statements?.confirm(statementID)
-                    statement = try model.statements?.statement(statementID)
-                } catch {
-                    message = error.userMessage
-                }
-            }
+            if loaded && !isSettled && statement != nil { settleBar }
         }
         .sheet(item: $assigning) { tx in
             ManualMatchSheet(transaction: tx) { invoiceID in
@@ -270,17 +193,310 @@ struct StatementReviewView: View {
             do {
                 for try await value in statements.observeReview(statementID).values(in: model.database.reader) {
                     rows = value
-                    // Zrzuty do sklepu: pewne dopasowania od razu potwierdzone.
-                    if DebugLaunch.storeShots {
-                        for pair in value.flatMap(\.matches) where pair.match.confidence == .high && !pair.match.isConfirmed {
-                            try? statements.setConfirmed(pair.match.id, true)
-                        }
-                    }
+                    loaded = true
                 }
             } catch {}
         }
     }
+
+    // MARK: Wyciąg do rozliczenia
+
+    @ViewBuilder private var pendingSections: some View {
+        Section {
+            ReviewGuideCard(recognized: recognized.count, toCheck: toCheck.count, unmatched: unmatched.count,
+                            selected: selectedCount)
+        }
+        if let message { Section { Text(message).foregroundStyle(Color.appDanger) } }
+
+        if !toCheck.isEmpty {
+            Section {
+                ForEach(toCheck) { row in
+                    ToCheckRow(row: row,
+                               onConfirm: { try? model.statements?.setConfirmed($0, true) },
+                               onReject: { try? model.statements?.removeMatch($0) })
+                }
+            } header: {
+                ReviewSectionHeader(group: .toCheck, count: toCheck.count)
+            }
+        }
+
+        if !recognized.isEmpty {
+            Section {
+                ForEach(recognized) { row in
+                    RecognizedRow(row: row, locked: false,
+                                  onToggle: { id, on in try? model.statements?.setConfirmed(id, on) },
+                                  onChange: { assigning = row.transaction },
+                                  onRemove: { try? model.statements?.removeMatch($0) })
+                }
+            } header: {
+                ReviewSectionHeader(group: .recognized, count: recognized.count) {
+                    if unselectedCount > 0 {
+                        Button("Zaznacz wszystkie") { _ = try? model.statements?.confirmProposals(statementID) }
+                            .accessibilityIdentifier("confirm-proposals")
+                    }
+                }
+            }
+        }
+
+        if !unmatched.isEmpty {
+            Section {
+                if let info { Text(info).font(.appFootnote).foregroundStyle(Color.appMuted) }
+                ForEach(unmatched) { row in
+                    UnmatchedRow(transaction: row.transaction) { assigning = row.transaction }
+                }
+            } header: {
+                ReviewSectionHeader(group: .unmatched, count: unmatched.count) {
+                    Button("Szukaj ponownie") { rematch() }
+                        .accessibilityIdentifier("rematch-statement")
+                }
+            }
+        }
+    }
+
+    private var settleBar: some View {
+        VStack(spacing: 8) {
+            if !toCheck.isEmpty {
+                Label("Zostało do sprawdzenia: \(toCheck.count)", systemImage: ReviewGroup.toCheck.icon)
+                    .font(.appFootnote).foregroundStyle(Color.appWarning)
+            } else if selectedCount == 0 && !debits.isEmpty {
+                Text("Zaznacz płatność albo przypisz fakturę, aby rozliczyć wyciąg.")
+                    .font(.appFootnote).foregroundStyle(Color.appMuted)
+                    .multilineTextAlignment(.center)
+            }
+            Button { confirmAll = true } label: {
+                if selectedCount == 0 { Text("Oznacz jako opłacone") } else { Text("Oznacz jako opłacone · \(selectedCount) faktur") }
+            }
+            .buttonStyle(.appPrimary)
+            .disabled(selectedCount == 0)
+            .accessibilityIdentifier("confirm-statement")
+            // Jedyne potwierdzenie w całym przebiegu: status „opłacona” jest nieodwracalny.
+            .confirmationDialog("Oznaczyć \(selectedCount) faktur jako opłacone?", isPresented: $confirmAll, titleVisibility: .visible) {
+                Button("Oznacz jako opłacone") { settle() }
+            } message: {
+                if toCheck.isEmpty {
+                    Text("Wyciąg zostanie zamknięty. Tej operacji nie można cofnąć.")
+                } else {
+                    Text("Płatności do sprawdzenia (\(toCheck.count)) zostaną pominięte. Wyciąg zostanie zamknięty i tej operacji nie można cofnąć.")
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+        .frame(maxWidth: .infinity)
+        .background(.bar)
+    }
+
+    private func settle() {
+        do {
+            try model.statements?.confirm(statementID)
+            statement = try model.statements?.statement(statementID)
+            message = nil
+        } catch {
+            message = error.userMessage
+        }
+    }
+
+    private func rematch() {
+        do {
+            let count = try model.statements?.rematch(statementID) ?? 0
+            info = count == 0 ? String(localized: "Brak nowych dopasowań.") : String(localized: "Nowe propozycje dopasowań: \(count).")
+            message = nil
+        } catch {
+            message = error.userMessage
+        }
+    }
+
+    // MARK: Wyciąg rozliczony
+
+    @ViewBuilder private var settledSections: some View {
+        let paid = debits.filter { $0.matches.contains(where: \.match.isConfirmed) }
+        let other = debits.filter { !$0.matches.contains(where: \.match.isConfirmed) }
+        Section {
+            VStack(alignment: .leading, spacing: 6) {
+                Label("Wyciąg rozliczony", systemImage: "checkmark.seal.fill")
+                    .font(.appHeadline).foregroundStyle(Color.appSuccess)
+                Text("Faktury oznaczone jako opłacone: \(paid.flatMap(\.matches).filter(\.match.isConfirmed).count)")
+                    .font(.appSubheadline).foregroundStyle(Color.appMuted)
+            }
+            .padding(.vertical, 4)
+        }
+        if let message { Section { Text(message).foregroundStyle(Color.appDanger) } }
+        if !paid.isEmpty {
+            Section("Opłacone faktury") {
+                ForEach(paid) { row in
+                    RecognizedRow(row: row, locked: true, onToggle: { _, _ in }, onChange: {}, onRemove: { _ in })
+                }
+            }
+        }
+        if !other.isEmpty {
+            Section {
+                DisclosureGroup("Pozostałe płatności (\(other.count))", isExpanded: $showOther) {
+                    ForEach(other) { row in TransactionHeader(transaction: row.transaction) }
+                }
+            }
+        }
+    }
+
+    private func accountSuggestion(_ account: String) -> some View {
+        Section {
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Dodać ten rachunek do swoich rachunków?", systemImage: "building.columns")
+                    .font(.appHeadline)
+                Text(account.groupedNRB).font(.appCaption.monospaced()).foregroundStyle(.secondary)
+                Text("Wyciąg dotyczy tego rachunku. Po dodaniu możesz generować dla niego pliki przelewów.")
+                    .font(.appFootnote).foregroundStyle(.secondary)
+                HStack {
+                    Button("Dodaj rachunek") {
+                        do { try model.addBankAccount(account, label: "") } catch { message = error.userMessage }
+                    }
+                    .buttonStyle(.appPrimaryCompact)
+                    Button("Nie teraz") {
+                        declinedAccounts = (declinedAccounts.split(separator: ",").map(String.init) + [account]).joined(separator: ",")
+                    }
+                    .buttonStyle(.borderless)
+                }
+                .padding(.top, 2)
+            }
+            .padding(.vertical, 4)
+        }
+    }
 }
+
+// MARK: - Grupy płatności
+
+extension ReviewGroup {
+    var icon: String {
+        switch self {
+        case .toCheck: "exclamationmark.circle.fill"
+        case .recognized: "checkmark.circle.fill"
+        case .unmatched: "minus.circle.fill"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .toCheck: Color(light: 0xC98A00, dark: 0xFFB547)
+        case .recognized: .appAccent
+        case .unmatched: Color.appMuted.opacity(0.55)
+        }
+    }
+
+    func title(_ count: Int) -> Text {
+        switch self {
+        case .toCheck: Text("Do sprawdzenia (\(count))")
+        case .recognized: Text("Rozpoznane (\(count))")
+        case .unmatched: Text("Bez faktury (\(count))")
+        }
+    }
+
+    /// Co oznacza grupa i co użytkownik ma z nią zrobić.
+    var hint: Text {
+        switch self {
+        case .toCheck: Text("Zgadza się tylko kwota. Potwierdź, jeśli to zapłata za tę fakturę.")
+        case .recognized: Text("Zaznaczone faktury zostaną oznaczone jako opłacone. Odznacz te, które się nie zgadzają.")
+        case .unmatched: Text("Opłaty bankowe, podatki i inne płatności bez faktury — nic nie musisz z nimi robić. Zapłatę za fakturę przypisz ręcznie.")
+        }
+    }
+}
+
+/// Podsumowanie nad listą: ile płatności rozpoznano i co zrobić teraz.
+struct ReviewGuideCard: View {
+    let recognized: Int
+    let toCheck: Int
+    let unmatched: Int
+    let selected: Int
+
+    private var total: Int { recognized + toCheck + unmatched }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if total == 0 {
+                Text("Ten wyciąg nie zawiera płatności wychodzących, więc nie ma czego rozliczać.")
+                    .font(.appSubheadline)
+            } else {
+                Text("Rozpoznano \(recognized) z \(total) płatności")
+                    .font(.grotesk(18, .medium, relativeTo: .headline))
+                bar
+                HStack(alignment: .top, spacing: 8) {
+                    if toCheck > 0 { stat(.toCheck, toCheck, "do sprawdzenia") }
+                    stat(.recognized, recognized, "rozpoznane")
+                    if unmatched > 0 { stat(.unmatched, unmatched, "bez faktury") }
+                }
+                Text(nextStep).font(.appSubheadline)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private var nextStep: LocalizedStringKey {
+        if toCheck > 0 { return "Najpierw sprawdź płatności, w których zgadza się tylko kwota. Potem oznacz faktury jako opłacone przyciskiem na dole." }
+        if selected > 0 { return "Przejrzyj listę i oznacz faktury jako opłacone przyciskiem na dole." }
+        if recognized > 0 { return "Zaznacz płatności, które chcesz rozliczyć." }
+        return "Żadna płatność nie pasuje do nieopłaconej faktury. Przypisz faktury ręcznie albo pobierz je z KSeF i wybierz „Szukaj ponownie”."
+    }
+
+    /// Liczba z kolorem grupy i podpisem — legenda paska.
+    private func stat(_ group: ReviewGroup, _ count: Int, _ label: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(spacing: 6) {
+                Circle().fill(group.color).frame(width: 8, height: 8)
+                Text(count, format: .number).font(.grotesk(17, .medium, relativeTo: .headline)).monospacedDigit()
+            }
+            Text(label).font(.appCaption).foregroundStyle(Color.appMuted).lineLimit(2).minimumScaleFactor(0.85)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Pasek udziałów w tej samej kolejności co sekcje listy.
+    private var bar: some View {
+        let parts: [(group: ReviewGroup, count: Int)] = [(.toCheck, toCheck), (.recognized, recognized), (.unmatched, unmatched)]
+            .filter { $0.count > 0 }
+        return GeometryReader { geometry in
+            let spacing: CGFloat = 3
+            let width = max(geometry.size.width - spacing * CGFloat(max(parts.count - 1, 0)), 0)
+            HStack(spacing: spacing) {
+                ForEach(parts, id: \.group) { part in
+                    Capsule().fill(part.group.color)
+                        .frame(width: max(width * CGFloat(part.count) / CGFloat(max(total, 1)), 6))
+                }
+            }
+        }
+        .frame(height: 8)
+        .clipped()
+        .accessibilityHidden(true)
+    }
+}
+
+/// Nagłówek grupy: ikona, nazwa z liczbą, opcjonalna akcja i jedno zdanie o tym, co zrobić.
+struct ReviewSectionHeader<Action: View>: View {
+    let group: ReviewGroup
+    let count: Int
+    @ViewBuilder var action: Action
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Image(systemName: group.icon).foregroundStyle(group.color).accessibilityHidden(true)
+                group.title(count).font(.appHeadline).foregroundStyle(Color.appInk)
+                Spacer(minLength: 8)
+                action.font(.appSubheadline)
+            }
+            group.hint.font(.appFootnote).foregroundStyle(Color.appMuted)
+        }
+        .textCase(nil)
+        .padding(.bottom, 6)
+    }
+}
+
+extension ReviewSectionHeader where Action == EmptyView {
+    init(group: ReviewGroup, count: Int) {
+        self.init(group: group, count: count) { EmptyView() }
+    }
+}
+
+// MARK: - Wiersze
 
 struct TransactionHeader: View {
     let transaction: BankTransaction
@@ -300,43 +516,128 @@ struct TransactionHeader: View {
     }
 }
 
-struct TransactionReviewRow: View {
+/// Faktura przypisana do płatności — ramka pod opisem przelewu.
+struct MatchedInvoiceBox<Trailing: View>: View {
+    let pair: (match: TransactionMatch, invoice: Invoice)
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(pair.invoice.sellerName).font(.appSubheadline).lineLimit(1)
+                Spacer(minLength: 6)
+                trailing
+            }
+            HStack(spacing: 6) {
+                Text("\(pair.invoice.invoiceNumber) · \(pair.invoice.amountGross.money(pair.invoice.currency))")
+                    .font(.appCaption).foregroundStyle(.secondary).lineLimit(2)
+                Spacer(minLength: 6)
+                ConfidenceBadge(confidence: pair.match.confidence, manual: pair.match.type == .manual)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(Color.appSurfaceRaised.opacity(0.6), in: .rect(cornerRadius: 12))
+    }
+}
+
+/// Płatność z samą zgodnością kwoty: użytkownik potwierdza albo odrzuca propozycję.
+struct ToCheckRow: View {
+    let row: ReviewedTransaction
+    let onConfirm: (UUID) -> Void
+    let onReject: (UUID) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TransactionHeader(transaction: row.transaction)
+            ForEach(row.matches, id: \.match.id) { pair in
+                MatchedInvoiceBox(pair: pair) { EmptyView() }
+                HStack(spacing: 8) {
+                    Button("Potwierdź") { onConfirm(pair.match.id) }
+                        .buttonStyle(ReviewActionButtonStyle(prominent: true))
+                        .accessibilityIdentifier("confirm-match")
+                    Button("To nie ta faktura") { onReject(pair.match.id) }
+                        .buttonStyle(ReviewActionButtonStyle())
+                        .accessibilityIdentifier("reject-match")
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// Rozpoznana płatność: znacznik decyduje, czy faktura zostanie oznaczona jako opłacona.
+struct RecognizedRow: View {
     let row: ReviewedTransaction
     let locked: Bool
     let onToggle: (UUID, Bool) -> Void
-    let onAssign: () -> Void
+    let onChange: () -> Void
     let onRemove: (UUID) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             TransactionHeader(transaction: row.transaction)
             ForEach(row.matches, id: \.match.id) { pair in
-                HStack(alignment: .top, spacing: 10) {
-                    ConfidenceBadge(confidence: pair.match.confidence, manual: pair.match.type == .manual)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(pair.invoice.sellerName).font(.appSubheadline).lineLimit(1)
-                        Text("\(pair.invoice.invoiceNumber) · \(pair.invoice.amountGross.money(pair.invoice.currency))")
-                            .font(.appCaption).foregroundStyle(.secondary)
+                let selected = pair.match.isConfirmed
+                HStack(spacing: 10) {
+                    Button { onToggle(pair.match.id, !selected) } label: {
+                        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 26))
+                            .foregroundStyle(selected ? Color.appAccent : Color.appMuted)
                     }
-                    Spacer()
-                    Toggle("Potwierdź", isOn: Binding(get: { pair.match.isConfirmed },
-                                                      set: { onToggle(pair.match.id, $0) }))
-                        .labelsHidden()
-                        .disabled(locked)
-                }
-                .contextMenu {
-                    if !locked {
-                        Button("Usuń dopasowanie", role: .destructive) { onRemove(pair.match.id) }
-                    }
-                }
-            }
-            if row.matches.isEmpty && !locked {
-                Button(action: onAssign) { Label("Przypisz fakturę", systemImage: "link.badge.plus") }
-                    .font(.appSubheadline)
                     .buttonStyle(.borderless)
+                    .disabled(locked)
+                    .accessibilityLabel(selected ? Text("Odznacz") : Text("Zaznacz"))
+                    .accessibilityIdentifier("select-match")
+                    MatchedInvoiceBox(pair: pair) {
+                        if !locked {
+                            Menu {
+                                Button("Zmień fakturę", systemImage: "arrow.left.arrow.right", action: onChange)
+                                Button("Usuń dopasowanie", systemImage: "trash", role: .destructive) { onRemove(pair.match.id) }
+                            } label: {
+                                Image(systemName: "ellipsis").frame(width: 30, height: 22).contentShape(.rect)
+                            }
+                            .tint(Color.appMuted)
+                            .accessibilityLabel(Text("Więcej"))
+                        }
+                    }
+                    .opacity(selected || locked ? 1 : 0.55)
+                }
             }
         }
         .padding(.vertical, 4)
+    }
+}
+
+/// Płatność bez faktury: można ją zostawić albo przypisać fakturę ręcznie.
+struct UnmatchedRow: View {
+    let transaction: BankTransaction
+    let onAssign: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TransactionHeader(transaction: transaction)
+            Button(action: onAssign) { Label("Przypisz fakturę", systemImage: "link.badge.plus") }
+                .font(.appSubheadline)
+                .buttonStyle(.borderless)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// Mały przycisk w wierszu listy (potwierdzenie albo odrzucenie propozycji).
+struct ReviewActionButtonStyle: ButtonStyle {
+    var prominent = false
+
+    // `ButtonStyleConfiguration` wprost: w tym pliku `Configuration` oznacza typ z importowanych modułów.
+    func makeBody(configuration: ButtonStyleConfiguration) -> some View {
+        configuration.label
+            .font(.grotesk(14, .medium, relativeTo: .subheadline))
+            .foregroundStyle(prominent ? Color.appOnPrimary : Color.appInk)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 38)
+            .background(prominent ? Color.appPrimaryFill : Color.appSurfaceRaised, in: .capsule)
+            .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }
 
@@ -352,7 +653,7 @@ struct ConfidenceBadge: View {
         switch confidence {
         case .high: "pewne"
         case .medium: "możliwe"
-        case .low: "niepewne"
+        case .low: "tylko kwota"
         }
     }
 
@@ -361,66 +662,6 @@ struct ConfidenceBadge: View {
         switch confidence {
         case .high: return .success
         case .medium, .low: return .warning
-        }
-    }
-}
-
-/// Podsumowanie nad listą obciążeń: ile transakcji ma propozycję faktury i jak pewną.
-struct MatchSummaryCard: View {
-    let debits: [ReviewedTransaction]
-
-    private enum Kind { case sure, unsure, none }
-
-    private var kinds: [Kind] {
-        debits.map { row in
-            guard let best = row.matches.map(\.match).max(by: { rank($0) < rank($1) }) else { return .none }
-            return best.type == .manual || best.confidence == .high ? .sure : .unsure
-        }
-    }
-
-    private func rank(_ match: TransactionMatch) -> Int {
-        if match.type == .manual { return 3 }
-        switch match.confidence {
-        case .high: return 2
-        case .medium: return 1
-        case .low: return 0
-        }
-    }
-
-    var body: some View {
-        let kinds = kinds
-        let sure = kinds.filter { $0 == .sure }.count
-        let unsure = kinds.filter { $0 == .unsure }.count
-        let none = kinds.filter { $0 == .none }.count
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Propozycje: \(sure + unsure) z \(kinds.count) obciążeń")
-                .font(.grotesk(15, .medium, relativeTo: .headline))
-            HStack(spacing: 4) {
-                ForEach(Array(kinds.sorted { order($0) < order($1) }.enumerated()), id: \.offset) { _, kind in
-                    Capsule().fill(color(kind)).frame(height: 8)
-                }
-            }
-            .accessibilityHidden(true)
-            Text("pewne: \(sure) · niepewne: \(unsure) · bez faktury: \(none)")
-                .font(.appFootnote)
-                .foregroundStyle(Color.appMuted)
-        }
-        .padding(.vertical, 4)
-    }
-
-    private func order(_ kind: Kind) -> Int {
-        switch kind {
-        case .sure: 0
-        case .unsure: 1
-        case .none: 2
-        }
-    }
-
-    private func color(_ kind: Kind) -> Color {
-        switch kind {
-        case .sure: .appAccent
-        case .unsure: Color(light: 0xE0A322, dark: 0xB37A1F)
-        case .none: .appLine
         }
     }
 }
