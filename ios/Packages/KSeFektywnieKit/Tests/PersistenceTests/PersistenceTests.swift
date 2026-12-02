@@ -117,6 +117,18 @@ struct PersistenceTests {
         f = InvoiceFilter()
         f.overdueOnly = true
         #expect(try invoices.fetch(f, today: LocalDate(year: 2026, month: 10, day: 20)!).count == 2)
+
+        // Nazwy pozycji faktury, bez rozróżniania wielkości liter i polskich znaków.
+        var withItems = invoice("D")
+        withItems.description = "Śruba M8; Łożysko kulkowe"
+        try invoices.upsertFromKSeF([withItems])
+        f = InvoiceFilter()
+        f.search = "sruba"
+        #expect(try invoices.fetch(f).map(\.ksefReferenceNumber) == ["D"])
+        f.search = "sprzedawca d łożysko"
+        #expect(try invoices.fetch(f).map(\.ksefReferenceNumber) == ["D"])
+        f.search = "nakrętka"
+        #expect(try invoices.fetch(f).isEmpty)
     }
 
     @Test("Dane innej firmy są niewidoczne")

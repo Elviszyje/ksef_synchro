@@ -118,7 +118,7 @@ public struct PaymentFileRepository: Sendable {
     static func fetchSummaries(_ db: Database, companyID: UUID) throws -> [PaymentFileSummary] {
         try PaymentFile.filter(Column("companyId") == companyID).order(Column("createdAt").desc).fetchAll(db).map { file in
             let rows = try Row.fetchAll(db, sql: """
-                SELECT invoice.sellerName, invoice.invoiceNumber, invoice.status FROM invoice
+                SELECT invoice.sellerName, invoice.invoiceNumber, invoice.status, invoice.description FROM invoice
                 JOIN paymentFileItem ON paymentFileItem.invoiceId = invoice.id
                 WHERE paymentFileItem.paymentFileId = ? ORDER BY paymentFileItem.lineNumber
                 """, arguments: [file.id])
@@ -126,7 +126,8 @@ public struct PaymentFileRepository: Sendable {
                 file: file,
                 paidCount: rows.filter { ($0["status"] as String) == InvoiceStatus.paid.rawValue }.count,
                 sellerNames: rows.map { $0["sellerName"] },
-                invoiceNumbers: rows.map { $0["invoiceNumber"] })
+                invoiceNumbers: rows.map { $0["invoiceNumber"] },
+                itemNames: rows.map { $0["description"] })
         }
     }
 

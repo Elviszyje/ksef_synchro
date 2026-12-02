@@ -4710,6 +4710,28 @@
         }
       }
     },
+    "Nabywca, numer, pozycja faktury": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buyer, number, invoice item"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprador, número, concepto de la factura"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Покупець, номер, позиція рахунку"
+          }
+        }
+      }
+    },
     "Nabywcy": {
       "localizations": {
         "en": {
@@ -5124,6 +5146,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ніщо не відповідає вибраному періоду та фільтрам."
+          }
+        }
+      }
+    },
+    "Nic nie pasuje do „%@”. Sprawdź pisownię albo wybrany okres i filtry.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing matches “%@”. Check the spelling or the selected period and filters."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada coincide con «%@». Revisa la ortografía o el periodo y los filtros seleccionados."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ніщо не відповідає «%@». Перевірте написання або вибраний період і фільтри."
           }
         }
       }
@@ -6004,28 +6048,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Номер рахунку (26 цифр)"
-          }
-        }
-      }
-    },
-    "Numer, sprzedawca, NIP": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Number, seller, NIP"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Número, vendedor, NIP"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Номер, продавець, NIP"
           }
         }
       }
@@ -6918,24 +6940,24 @@
         }
       }
     },
-    "Plik, sprzedawca, numer faktury": {
+    "Plik, sprzedawca, pozycja faktury": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "File, seller, invoice number"
+            "value": "File, seller, invoice item"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Archivo, vendedor, número de factura"
+            "value": "Archivo, vendedor, concepto de la factura"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Файл, продавець, номер рахунку"
+            "value": "Файл, продавець, позиція рахунку"
           }
         }
       }
@@ -9074,6 +9096,28 @@
         }
       }
     },
+    "Sprzedawca, numer, pozycja faktury": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seller, number, invoice item"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vendedor, número, concepto de la factura"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продавець, номер, позиція рахунку"
+          }
+        }
+      }
+    },
     "Sprzedawca: %@, NIP %@": {
       "localizations": {
         "en": {
@@ -9642,6 +9686,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Чернетку створено для іншого середовища KSeF, ніж поточне. Створіть новий рахунок-фактуру."
+          }
+        }
+      }
+    },
+    "Szukaj": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук"
           }
         }
       }

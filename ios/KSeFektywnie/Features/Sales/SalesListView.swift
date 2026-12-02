@@ -8,6 +8,8 @@ struct SalesListView: View {
     @Environment(AppModel.self) private var model
     @State private var invoices: [OutgoingInvoice] = []
     @State private var period: DatePeriod = .all
+    @State private var search = ""
+    @State private var searching = false
     @State private var editing: OutgoingInvoice?
     @State private var previewing: OutgoingInvoice?
     @State private var openedFromLaunch = false
@@ -26,7 +28,11 @@ struct SalesListView: View {
                     DatePeriodSection(period: $period)
                 }
                 if visible.isEmpty && !invoices.isEmpty {
-                    NoResultsSection { period = .all }
+                    NoResultsSection(search: search) {
+                        period = .all
+                        search = ""
+                        searching = false
+                    }
                 }
                 ForEach(visible) { invoice in
                     Button { editing = invoice } label: { SalesRow(invoice: invoice) }
@@ -61,7 +67,14 @@ struct SalesListView: View {
                     }
                 }
             }
+            .searchable(text: $search, isPresented: $searching, prompt: Text("Nabywca, numer, pozycja faktury"))
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if !invoices.isEmpty {
+                        SearchToolbarButton(isPresented: $searching,
+                                            isFiltering: !search.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { editing = model.newSalesDraft() } label: { Label("Nowa faktura", systemImage: "plus") }
                 }
@@ -92,10 +105,11 @@ struct SalesListView: View {
         }
     }
 
-    /// Faktury z wybranego okresu (po dacie wystawienia).
+    /// Faktury z wybranego okresu (po dacie wystawienia), pasujące do szukanego tekstu.
     private var visible: [OutgoingInvoice] {
-        guard let bounds = period.bounds() else { return invoices }
-        return invoices.filter { bounds.contains($0.issueDate) }
+        let found = invoices.matching(search, fields: \.searchFields)
+        guard let bounds = period.bounds() else { return found }
+        return found.filter { bounds.contains($0.issueDate) }
     }
 
     private func observe() async {

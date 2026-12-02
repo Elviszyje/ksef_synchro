@@ -8,6 +8,7 @@ struct PaymentHistoryView: View {
     @Environment(AppModel.self) private var model
     @State private var summaries: [PaymentFileSummary] = []
     @State private var filter = PaymentFileFilter()
+    @State private var searching = false
 
     private var filtered: [PaymentFileSummary] { filter.apply(summaries) }
 
@@ -47,12 +48,21 @@ struct PaymentHistoryView: View {
                 } description: {
                     Text("Żadna paczka nie pasuje do wyszukiwania i filtrów.")
                 } actions: {
-                    Button("Wyczyść filtry") { filter = PaymentFileFilter() }
+                    Button("Wyczyść filtry") {
+                        filter = PaymentFileFilter()
+                        searching = false
+                    }
                 }
             }
         }
-        .searchable(text: $filter.search, prompt: Text("Plik, sprzedawca, numer faktury"))
+        .searchable(text: $filter.search, isPresented: $searching, prompt: Text("Plik, sprzedawca, pozycja faktury"))
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if !summaries.isEmpty {
+                    SearchToolbarButton(isPresented: $searching,
+                                        isFiltering: !filter.search.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) { filterMenu }
         }
         .navigationTitle("Historia przelewów")

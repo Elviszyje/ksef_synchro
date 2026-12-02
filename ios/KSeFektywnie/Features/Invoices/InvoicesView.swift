@@ -11,6 +11,9 @@ struct InvoicesView: View {
     @State private var invoices: [Invoice] = []
     @State private var filter = InvoiceFilter()
     @State private var period: DatePeriod = .all
+    @State private var searching = false
+    @FocusState private var searchFocused: Bool
+    @State private var opensSearchWithoutKeyboard = false
     @State private var loadError: String?
     @State private var path: [UUID] = []
     @State private var rowFrames: [UUID: CGRect] = [:]
@@ -34,7 +37,7 @@ struct InvoicesView: View {
                     QuickFilterSection(filter: $filter)
                 }
                 if invoices.isEmpty && isNarrowed {
-                    NoResultsSection { clearFilters() }
+                    NoResultsSection(search: filter.search) { clearFilters() }
                 }
                 ForEach(InvoiceDayGroup.make(invoices)) { group in
                     Section {
@@ -95,16 +98,30 @@ struct InvoicesView: View {
                 }
             }
             .sensoryFeedback(.selection, trigger: swipeFeedback)
-            .searchable(text: $filter.search, prompt: Text("Numer, sprzedawca, NIP"))
+            .searchable(text: $filter.search, isPresented: $searching, prompt: Text("Sprzedawca, numer, pozycja faktury"))
+            .searchFocused($searchFocused)
+            .onChange(of: searchFocused) { _, focused in
+                // Wyszukiwanie otwarte z Pulpitu ma pokazać szukany tekst, ale nie zasłaniać listy klawiaturą.
+                if focused && opensSearchWithoutKeyboard {
+                    opensSearchWithoutKeyboard = false
+                    // W tym samym przebiegu aktualizacji widoku zdjęcie fokusu jest ignorowane.
+                    Task { @MainActor in searchFocused = false }
+                }
+            }
             .refreshable { await model.sync() }
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if !invoices.isEmpty || isNarrowed {
+                        SearchToolbarButton(isPresented: $searching, isFiltering: isSearching)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     if !invoices.isEmpty { exportMenu }
                 }
                 ToolbarItem(placement: .topBarTrailing) { filterMenu }
             }
             .navigationTitle("Faktury")
-            .companySwitcher()
+            .companySwitcher(nameWidth: 100)
             .animation(.snappy, value: model.syncBanner)
             .navigationDestination(for: UUID.self) { InvoiceDetailView(invoiceID: $0) }
             .task(id: filter) { await observe() }
@@ -121,6 +138,10 @@ struct InvoicesView: View {
                 filter = fresh
                 period = .all
                 path = []
+                // Od iOS 27 pole wyszukiwania jest schowane, dopóki się go nie otworzy — bez tego
+                // lista byłaby zawężona do dostawcy bez widocznego powodu.
+                opensSearchWithoutKeyboard = true
+                searching = true
                 model.invoiceSearchRequest = nil
             }
             .onChange(of: model.openTarget, initial: true) { _, target in
@@ -188,12 +209,15 @@ struct InvoicesView: View {
         !filter.statuses.isEmpty || filter.overdueOnly || filter.splitPaymentOnly
     }
 
-    /// Lista zawężona okresem lub filtrami z menu (pusta lista to wtedy „brak wyników”).
-    private var isNarrowed: Bool { period != .all || hasMenuFilters }
+    private var isSearching: Bool { !filter.search.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    /// Lista zawężona okresem, filtrami z menu lub szukanym tekstem (pusta lista to wtedy „brak wyników”).
+    private var isNarrowed: Bool { period != .all || hasMenuFilters || isSearching }
 
     private func clearFilters() {
         period = .all
-        filter = InvoiceFilter(search: filter.search)
+        filter = InvoiceFilter()
+        searching = false
     }
 
     /// Zmiana statusu gestem na liście. Zatwierdzona faktura „wpada” do zakładki Przelewy.
@@ -232,13 +256,6 @@ struct InvoicesView: View {
         } catch {
             loadError = error.userMessage
         }
-    }
-}
-
-extension InvoiceFilter {
-    init(search: String) {
-        self.init()
-        self.search = search
     }
 }
 

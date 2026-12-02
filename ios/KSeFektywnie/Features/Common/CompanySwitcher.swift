@@ -12,6 +12,9 @@ struct CompanySwitcherMenu: View {
     /// Widok łączny Pulpitu; `nil` w pozostałych zakładkach.
     var allCompanies: Binding<Bool>?
     var accessibilityID = "company-switcher-toolbar"
+    /// Największa szerokość nazwy firmy. Węższa tam, gdzie po prawej są trzy przyciski (Faktury kosztowe) —
+    /// inaczej system chowa je pod „…”.
+    var nameWidth: CGFloat = 150
     @State private var addingCompany = false
 
     private var showsAll: Bool { (allCompanies?.wrappedValue ?? false) && model.companies.count > 1 }
@@ -50,7 +53,7 @@ struct CompanySwitcherMenu: View {
                     .font(.grotesk(14, .medium, relativeTo: .subheadline))
                     .foregroundStyle(Color.appInk)
                     .lineLimit(1)
-                    .frame(maxWidth: 150, alignment: .leading)
+                    .frame(maxWidth: nameWidth, alignment: .leading)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(Color.appMuted)
@@ -66,11 +69,12 @@ struct CompanySwitcherMenu: View {
 
 struct CompanySwitcherModifier: ViewModifier {
     @Environment(AppModel.self) private var model
+    var nameWidth: CGFloat = 150
 
     func body(content: Content) -> some View {
         content.toolbar {
             if model.company != nil {
-                ToolbarItem(placement: .topBarLeading) { CompanySwitcherMenu() }
+                ToolbarItem(placement: .topBarLeading) { CompanySwitcherMenu(nameWidth: nameWidth) }
             }
         }
     }
@@ -78,5 +82,5 @@ struct CompanySwitcherModifier: ViewModifier {
 
 extension View {
     /// Przełącznik firmy w lewym górnym rogu paska nawigacji.
-    func companySwitcher() -> some View { modifier(CompanySwitcherModifier()) }
+    func companySwitcher(nameWidth: CGFloat = 150) -> some View { modifier(CompanySwitcherModifier(nameWidth: nameWidth)) }
 }

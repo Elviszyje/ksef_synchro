@@ -124,14 +124,22 @@ struct DatePeriodSection: View {
 
 /// Komunikat dla listy pustej przez wybrany okres lub filtry (w liście, żeby nie zasłaniał paska okresu).
 struct NoResultsSection: View {
+    /// Szukany tekst, jeśli lista ma wyszukiwanie — wtedy komunikat mówi o nim, nie o okresie.
+    var search = ""
     let onClear: () -> Void
+
+    private var term: String { search.trimmingCharacters(in: .whitespaces) }
 
     var body: some View {
         Section {
             ContentUnavailableView {
-                Label("Brak wyników", systemImage: "calendar.badge.exclamationmark")
+                Label("Brak wyników", systemImage: term.isEmpty ? "calendar.badge.exclamationmark" : "magnifyingglass")
             } description: {
-                Text("Nic nie pasuje do wybranego okresu i filtrów.")
+                if term.isEmpty {
+                    Text("Nic nie pasuje do wybranego okresu i filtrów.")
+                } else {
+                    Text("Nic nie pasuje do „\(term)”. Sprawdź pisownię albo wybrany okres i filtry.")
+                }
             } actions: {
                 Button("Pokaż wszystkie", action: onClear)
             }

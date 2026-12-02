@@ -7,6 +7,8 @@ import Persistence
 struct PaymentsView: View {
     @Environment(AppModel.self) private var model
     @State private var payable: [Invoice] = []
+    @State private var search = ""
+    @State private var searching = false
     @State private var showHistory = DebugLaunch.openPaymentHistory
     @State private var linkedFile: PaymentFile?
     @State private var selection = Set<UUID>()
@@ -20,6 +22,9 @@ struct PaymentsView: View {
         model.bankAccounts.first { $0.accountNumber == accountNumber } ?? model.defaultBankAccount
     }
 
+    /// Faktury do zapłaty pasujące do szukanego tekstu. Zaznaczenie obejmuje też ukryte wyszukiwaniem.
+    private var visible: [Invoice] { payable.matching(search, fields: \.searchFields) }
+    private var allVisibleSelected: Bool { visible.allSatisfy { selection.contains($0.id) } }
     private var selectedInvoices: [Invoice] { payable.filter { selection.contains($0.id) } }
     private var selectedTotal: Decimal { selectedInvoices.reduce(0) { $0 + $1.amountGross } }
 
@@ -41,7 +46,10 @@ struct PaymentsView: View {
                         Text("Brak faktur do zapłaty. Zatwierdź fakturę do zapłaty w zakładce Faktury — pojawi się tutaj.")
                             .font(.appSubheadline).foregroundStyle(.secondary)
                     }
-                    ForEach(payable) { invoice in
+                    if !payable.isEmpty && visible.isEmpty {
+                        ContentUnavailableView.search(text: search.trimmingCharacters(in: .whitespaces))
+                    }
+                    ForEach(visible) { invoice in
                         Button { toggle(invoice.id) } label: {
                             PayableRow(invoice: invoice, selected: selection.contains(invoice.id),
                                        accountChanged: changedAccounts.contains(invoice.id))
@@ -52,9 +60,13 @@ struct PaymentsView: View {
                     HStack {
                         Text("Do zapłaty")
                         Spacer()
-                        if !payable.isEmpty {
-                            Button(selection.count == payable.count ? "Odznacz" : "Zaznacz wszystkie") {
-                                selection = selection.count == payable.count ? [] : Set(payable.map(\.id))
+                        if !visible.isEmpty {
+                            Button(allVisibleSelected ? "Odznacz" : "Zaznacz wszystkie") {
+                                if allVisibleSelected {
+                                    selection.subtract(visible.map(\.id))
+                                } else {
+                                    selection.formUnion(visible.map(\.id))
+                                }
                             }
                             .font(.appCaption)
                         }
@@ -75,7 +87,14 @@ struct PaymentsView: View {
                 if !selection.isEmpty, account != nil { summaryBar }
             }
             .animation(.snappy, value: selection.isEmpty)
+            .searchable(text: $search, isPresented: $searching, prompt: Text("Sprzedawca, numer, pozycja faktury"))
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if !payable.isEmpty {
+                        SearchToolbarButton(isPresented: $searching,
+                                            isFiltering: !search.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink { PaymentHistoryView() } label: {
                         Label("Historia przelewów", systemImage: "clock.arrow.circlepath")

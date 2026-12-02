@@ -5,6 +5,7 @@ import Domain
 /// Filtr listy faktur (odpowiednik `InvoiceFilter` z Django).
 public struct InvoiceFilter: Hashable, Sendable {
     public var statuses: Set<InvoiceStatus> = []
+    /// Szukany tekst: sprzedawca, numer, NIP, nazwy pozycji (`SearchText`).
     public var search = ""
     public var issuedFrom: LocalDate?
     public var issuedTo: LocalDate?
@@ -30,7 +31,9 @@ public struct InvoiceRepository: Sendable {
         Invoice.filter(Column("companyId") == companyID)
     }
 
-    public func request(_ filter: InvoiceFilter, today: LocalDate = .today()) -> QueryInterfaceRequest<Invoice> {
+    /// Zapytanie dla filtrów poza wyszukiwaniem. Tekst (`filter.search`) dopasowywany jest po pobraniu,
+    /// w `fetch` i `observe`: `LIKE` w SQLite rozróżnia wielkość polskich liter („śruba” ≠ „Śruba”).
+    func request(_ filter: InvoiceFilter, today: LocalDate = .today()) -> QueryInterfaceRequest<Invoice> {
         var request = base()
         if !filter.statuses.isEmpty {
             request = request.filter(filter.statuses.map(\.rawValue).contains(Column("status")))
@@ -43,19 +46,12 @@ public struct InvoiceRepository: Sendable {
                 .filter(Column("paymentDueDate") < today)
                 .filter(![InvoiceStatus.paid.rawValue, InvoiceStatus.sentForPayment.rawValue].contains(Column("status")))
         }
-        let term = filter.search.trimmingCharacters(in: .whitespaces)
-        if !term.isEmpty {
-            let pattern = "%\(term)%"
-            request = request.filter(
-                Column("invoiceNumber").like(pattern) || Column("sellerName").like(pattern)
-                || Column("sellerNip").like(pattern) || Column("ksefReferenceNumber").like(pattern))
-        }
         return request.order(Column("issueDate").desc, Column("syncedAt").desc)
     }
 
     public func fetch(_ filter: InvoiceFilter = InvoiceFilter(), today: LocalDate = .today()) throws -> [Invoice] {
         let request = request(filter, today: today)
-        return try db.reader.read { try request.fetchAll($0) }
+        return try db.reader.read { try request.fetchAll($0) }.matching(filter.search, fields: \.searchFields)
     }
 
     public func find(_ id: UUID) throws -> Invoice? {
@@ -142,6 +138,7 @@ public struct InvoiceRepository: Sendable {
     /// Obserwacja listy dla SwiftUI.
     public func observe(_ filter: InvoiceFilter, today: LocalDate = .today()) -> ValueObservation<ValueReducers.Fetch<[Invoice]>> {
         let request = request(filter, today: today)
-        return ValueObservation.tracking { try request.fetchAll($0) }
+        let search = filter.search
+        return ValueObservation.tracking { try request.fetchAll($0).matching(search, fields: \.searchFields) }
     }
 }

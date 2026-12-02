@@ -15,13 +15,16 @@ public struct PaymentFileSummary: Identifiable, Hashable, Sendable {
     public var paidCount: Int
     public var sellerNames: [String]
     public var invoiceNumbers: [String]
+    /// Nazwy pozycji faktur z paczki (po jednym wpisie na fakturę).
+    public var itemNames: [String]
     public var id: UUID { file.id }
 
-    public init(file: PaymentFile, paidCount: Int, sellerNames: [String], invoiceNumbers: [String]) {
+    public init(file: PaymentFile, paidCount: Int, sellerNames: [String], invoiceNumbers: [String], itemNames: [String] = []) {
         self.file = file
         self.paidCount = paidCount
         self.sellerNames = sellerNames
         self.invoiceNumbers = invoiceNumbers
+        self.itemNames = itemNames
     }
 
     public var settlement: Settlement {
@@ -46,7 +49,7 @@ public struct PaymentFileFilter: Hashable, Sendable {
     public var isActive: Bool { !bankKeys.isEmpty || period != .all || !settlements.isEmpty }
 
     public func apply(_ summaries: [PaymentFileSummary], now: Date = Date(), calendar: Calendar = .current) -> [PaymentFileSummary] {
-        let term = search.trimmingCharacters(in: .whitespaces).lowercased()
+        let words = SearchText.words(search)
         return summaries.filter { s in
             if !bankKeys.isEmpty && !bankKeys.contains(s.file.bankKey) { return false }
             if !settlements.isEmpty && !settlements.contains(s.settlement) { return false }
@@ -57,11 +60,7 @@ public struct PaymentFileFilter: Hashable, Sendable {
             case .thisYear:
                 if calendar.component(.year, from: s.file.createdAt) != calendar.component(.year, from: now) { return false }
             }
-            if !term.isEmpty {
-                let haystack = ([s.file.fileName] + s.sellerNames + s.invoiceNumbers).map { $0.lowercased() }
-                if !haystack.contains(where: { $0.contains(term) }) { return false }
-            }
-            return true
+            return SearchText.matches(words: words, in: [s.file.fileName] + s.sellerNames + s.invoiceNumbers + s.itemNames)
         }
     }
 }
