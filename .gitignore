@@ -43,3 +43,6 @@ htmlcov/
 
 # Prywatne pliki (np. prawdziwe wyciągi bankowe) — nie trafiają do repozytorium
 niedogit/
+
+# Grafiki do App Store (nagłówek, zrzuty ekranu) — duże pliki, trzymane tylko lokalnie
+docs/app-store/
