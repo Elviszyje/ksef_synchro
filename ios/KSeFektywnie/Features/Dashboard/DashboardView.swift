@@ -161,7 +161,8 @@ struct DashboardView: View {
                 if !showsAllCompanies {
                     Button(action: openPayments) {
                         HStack(spacing: 6) {
-                            Text("Przelewy")
+                            // Dłuższe tłumaczenia („Transferencias”) nie mogą łamać się w pół słowa.
+                            Text("Przelewy").lineLimit(1).fixedSize()
                             Image(systemName: "arrow.right").font(.system(size: 13, weight: .bold))
                         }
                     }
