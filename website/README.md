@@ -3,7 +3,7 @@
 Statyczna strona aplikacji iOS KS-eFektywnie pod adresem **https://ksefektywnie.ikolek.pl**.
 W App Store Connect służy jako adres polityki prywatności, adres wsparcia (Support URL) i strona marketingowa.
 
-Czysty HTML + CSS i kilka linii JS. Bez kroku budowania, frameworków i zewnętrznych CDN,
+Czysty HTML + CSS, bez JavaScriptu. Bez kroku budowania, frameworków i zewnętrznych CDN,
 bez cookies, analityki i trackerów (polityka prywatności to obiecuje, więc nie dodawaj ich).
 Krój Space Grotesk jest serwowany z tego samego serwera (`assets/fonts/`, licencja OFL) — nic nie ładuje się z zewnątrz.
 Wygląd jest ten sam co w aplikacji („Grafit”: grafit i mięta, tryb jasny i ciemny).
@@ -21,8 +21,6 @@ website/
 │   └── support.html            support + FAQ (EN)
 ├── assets/
 │   ├── style.css               cały wygląd; tryb jasny/ciemny przez prefers-color-scheme
-│   ├── config.js               APP_STORE_URL — link do App Store (jedyne miejsce do zmiany)
-│   ├── site.js                 pokazuje przycisk App Store, gdy link jest ustawiony
 │   ├── fonts/                  Space Grotesk (Regular, Bold) + tekst licencji OFL
 │   ├── shots/                  zrzuty ekranu na stronie głównej (PL i EN, 603×1311 JPEG)
 │   ├── icon-512.png            ikona na stronie (rogi zaokrąglane w CSS)
@@ -49,17 +47,14 @@ Adresy w App Store Connect:
 Zmieniając treść polityki prywatności, zaktualizuj datę obowiązywania na obu stronach (PL i EN)
 oraz `lastmod` w `sitemap.xml`.
 
-## Włączenie przycisku App Store
+## Przycisk App Store
 
-1. W `assets/config.js` wpisz link:
-   ```js
-   const APP_STORE_URL = "https://apps.apple.com/pl/app/ks-efektywnie/id0000000000";
-   ```
-2. Wgraj stronę ponownie (patrz niżej).
+Aplikacja jest w App Store: https://apps.apple.com/pl/app/ks-efektywnie/id6821905447.
+Link jest wpisany na sztywno w przycisku „Pobierz z App Store” / „Download on the App Store”
+w `index.html` i `en/index.html` — zmieniając go, popraw oba pliki.
 
-Gdy `APP_STORE_URL` jest pusty (albo nie zaczyna się od `https://`), przycisk jest ukryty, a w jego
-miejscu widać „Wkrótce w App Store” / „Coming soon to the App Store”. Działa to na obu wersjach
-językowych naraz. Bez JavaScriptu zawsze widać napis „Wkrótce…”.
+Obie strony główne mają też `<meta name="apple-itunes-app" content="app-id=6821905447">` — Safari na iPhonie
+pokazuje u góry baner „Otwórz/Pobierz” (Smart App Banner).
 
 ### Oficjalny badge Apple
 
@@ -68,15 +63,13 @@ Teraz jest to prosty przycisk tekstowy. Żeby użyć oficjalnego badge'a „Down
 1. Pobierz badge (SVG, wersja PL i EN; najlepiej czarny i biały) z
    https://developer.apple.com/app-store/marketing/guidelines/ (sekcja *App Store badges*).
 2. Zapisz pliki w `assets/`, np. `app-store-badge-pl.svg`, `app-store-badge-en.svg`.
-3. W `index.html` i `en/index.html` zamień zawartość elementu `<a … data-app-store-link hidden>`
-   na obrazek i usuń z niego `class="button"`, np.:
+3. W `index.html` i `en/index.html` zamień zawartość przycisku na obrazek i usuń z niego `class="button"`, np.:
    ```html
-   <a href="#" data-app-store-link hidden>
+   <a href="https://apps.apple.com/pl/app/ks-efektywnie/id6821905447">
      <img src="assets/app-store-badge-pl.svg" alt="Pobierz z App Store" width="150" height="50">
    </a>
    ```
-   (w `en/index.html` ścieżka to `../assets/app-store-badge-en.svg`). Atrybuty `data-app-store-link`
-   i `hidden` muszą zostać — to z nich korzysta `site.js`.
+   (w `en/index.html` ścieżka to `../assets/app-store-badge-en.svg`).
 
 ## Wystawienie strony
 
