@@ -172,6 +172,24 @@ extension ButtonStyle where Self == AppSecondaryButtonStyle {
     static var appSecondary: AppSecondaryButtonStyle { AppSecondaryButtonStyle() }
 }
 
+/// Pole formularza z podpisem nad polem. Tekst ma całą szerokość wiersza i zawija się w dół,
+/// więc długie nazwy i adresy widać w całości podczas wpisywania. `LabeledContent` z polem
+/// wielowierszowym w formularzu iOS 26 zostawiał wiersz na jedną linię i pokazywał samą końcówkę tekstu.
+struct StackedTextField: View {
+    let title: LocalizedStringKey
+    let prompt: LocalizedStringKey
+    @Binding var text: String
+    var lineLimit: ClosedRange<Int> = 1...6
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title).font(.appCaption).foregroundStyle(Color.appMuted)
+            TextField(prompt, text: $text, axis: .vertical).lineLimit(lineLimit)
+        }
+        .padding(.vertical, 2)
+    }
+}
+
 /// Okrągły awatar z inicjałami kontrahenta.
 struct InitialsAvatar: View {
     let name: String

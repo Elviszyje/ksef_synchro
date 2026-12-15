@@ -119,20 +119,18 @@ struct SalesInvoiceForm: View {
             Button { showBuyerPicker = true } label: {
                 Label("Wybierz zapisanego nabywcę", systemImage: "person.crop.circle")
             }
-            LabeledContent("NIP") {
-                TextField("NIP nabywcy", text: $draft.buyerNIP).keyboardType(.numberPad).multilineTextAlignment(.trailing)
-            }
+            StackedTextField(title: "NIP", prompt: "NIP nabywcy", text: $draft.buyerNIP, lineLimit: 1...1)
+                .keyboardType(.numberPad)
+                .accessibilityIdentifier("buyer-nip")
             WhiteListLookup(nip: draft.buyerNIP,
                             autoLookup: draft.buyerName.isEmpty && draft.buyerAddress.isEmpty) { taxpayer in
                 draft.buyerName = taxpayer.name
                 draft.buyerAddress = taxpayer.address
             }
-            LabeledContent("Nazwa") {
-                TextField("Nazwa nabywcy", text: $draft.buyerName, axis: .vertical).multilineTextAlignment(.trailing)
-            }
-            LabeledContent("Adres") {
-                TextField("Adres nabywcy", text: $draft.buyerAddress, axis: .vertical).multilineTextAlignment(.trailing)
-            }
+            StackedTextField(title: "Nazwa", prompt: "Nazwa nabywcy", text: $draft.buyerName)
+                .accessibilityIdentifier("buyer-name")
+            StackedTextField(title: "Adres", prompt: "Adres nabywcy", text: $draft.buyerAddress)
+                .accessibilityIdentifier("buyer-address")
             Toggle("Zapamiętaj nabywcę", isOn: $saveBuyer)
         } header: {
             Text("Nabywca")
@@ -160,10 +158,7 @@ struct SalesInvoiceForm: View {
             Picker("Rodzaj podstawy", selection: $draft.exemptionType) {
                 ForEach(VATExemptionType.allCases, id: \.self) { Text($0.label).tag($0) }
             }
-            LabeledContent("Podstawa") {
-                TextField("np. art. 113 ust. 1 ustawy o VAT", text: $draft.exemptionBasis, axis: .vertical)
-                    .multilineTextAlignment(.trailing)
-            }
+            StackedTextField(title: "Podstawa", prompt: "np. art. 113 ust. 1 ustawy o VAT", text: $draft.exemptionBasis)
             Menu {
                 ForEach(suggestions, id: \.self) { basis in
                     Button(basis) { draft.exemptionBasis = basis }
